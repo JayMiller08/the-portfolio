@@ -3,42 +3,103 @@
 // This is what actually marks an order paid and emails the download. The
 // browser-facing verify function only reads state; it never grants it, because
 // a customer who closes the tab must still get what they paid for.
+//
+// Paystack allows a single webhook URL per mode, so this one function serves
+// every product on the account:
+//   - references starting "jfz_" are Java From Zero course purchases;
+//   - anything else is looked up in the store's orders table;
+//   - payments made elsewhere (e.g. Paystack payment pages) are acknowledged
+//     with 200 so Paystack stops retrying them.
 
-import { createClient } from "https://esm.sh/@supabase/supabase-js@2.89.0";
+import { createClient, type SupabaseClient } from "https://esm.sh/@supabase/supabase-js@2.89.0";
+import { verifyPaystackSignature } from "../_shared/course/signature.ts";
+import { checkCourseCharge, isCourseReference } from "../_shared/course/purchase.ts";
 
 const PAYSTACK_SECRET_KEY = Deno.env.get("PAYSTACK_SECRET_KEY");
 const SUPABASE_URL = Deno.env.get("SUPABASE_URL")!;
 const SERVICE_ROLE_KEY = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
 const RESEND_API_KEY = Deno.env.get("RESEND_API_KEY");
 const FROM_EMAIL = Deno.env.get("STORE_FROM_EMAIL");
+const MAILERLITE_API_KEY = Deno.env.get("MAILERLITE_API_KEY");
+const MAILERLITE_GROUP_ID = Deno.env.get("MAILERLITE_GROUP_ID");
 
 // How long the emailed download link stays valid.
 const EMAIL_LINK_TTL_SECONDS = 60 * 60 * 24 * 7; // 7 days
 
-async function hmacSha512Hex(key: string, message: string): Promise<string> {
-  const encoder = new TextEncoder();
-  const cryptoKey = await crypto.subtle.importKey(
-    "raw",
-    encoder.encode(key),
-    { name: "HMAC", hash: "SHA-512" },
-    false,
-    ["sign"],
-  );
-  const signature = await crypto.subtle.sign("HMAC", cryptoKey, encoder.encode(message));
-  return Array.from(new Uint8Array(signature))
-    .map((b) => b.toString(16).padStart(2, "0"))
-    .join("");
+/**
+ * Optional (§6.2): add a course buyer to a MailerLite group. Any failure is
+ * logged and swallowed, because a purchase must never fail over a mailing list.
+ */
+async function addToMailerLite(email: string): Promise<void> {
+  if (!MAILERLITE_API_KEY || !MAILERLITE_GROUP_ID || !email) return;
+  try {
+    const res = await fetch("https://connect.mailerlite.com/api/subscribers", {
+      method: "POST",
+      headers: {
+        Authorization: `Bearer ${MAILERLITE_API_KEY}`,
+        "Content-Type": "application/json",
+        Accept: "application/json",
+      },
+      body: JSON.stringify({ email, groups: [MAILERLITE_GROUP_ID] }),
+    });
+    if (!res.ok) console.error("MailerLite add failed", res.status, await res.text().catch(() => ""));
+  } catch (err) {
+    console.error("MailerLite add threw", err);
+  }
 }
 
-// Constant-time comparison so a forged signature cannot be discovered by
-// measuring how long the comparison takes.
-function timingSafeEqual(a: string, b: string): boolean {
-  if (a.length !== b.length) return false;
-  let diff = 0;
-  for (let i = 0; i < a.length; i++) {
-    diff |= a.charCodeAt(i) ^ b.charCodeAt(i);
+/** Marks a Java From Zero purchase paid after checking it is the real thing. */
+async function fulfilCoursePurchase(
+  supabase: SupabaseClient,
+  reference: string,
+  data: Record<string, unknown>,
+  event: unknown,
+): Promise<Response> {
+  const { data: purchase, error } = await supabase
+    .from("jc_purchases")
+    .select("id, user_id, status")
+    .eq("paystack_reference", reference)
+    .maybeSingle();
+
+  if (error) {
+    console.error("Course purchase lookup failed", error);
+    return new Response("Lookup failed", { status: 500 }); // let Paystack retry
   }
-  return diff === 0;
+  if (!purchase) {
+    console.error(`Course webhook for unknown reference ${reference}`);
+    return new Response("Unknown course reference", { status: 200 });
+  }
+  if (purchase.status === "paid") {
+    return new Response("Already processed", { status: 200 });
+  }
+
+  const check = checkCourseCharge(data, purchase.user_id);
+  if (!check.ok) {
+    console.error(`Course charge rejected on ${reference}: ${check.reason}`);
+    await supabase
+      .from("jc_purchases")
+      .update({ status: "failed", raw: event })
+      .eq("id", purchase.id)
+      .neq("status", "paid");
+    return new Response("Charge rejected", { status: 200 });
+  }
+
+  // Conditional on not already being paid, so a repeated event is harmless
+  // even if two deliveries race each other.
+  const { error: updateError } = await supabase
+    .from("jc_purchases")
+    .update({ status: "paid", paid_at: new Date().toISOString(), raw: event })
+    .eq("id", purchase.id)
+    .neq("status", "paid");
+  if (updateError) {
+    console.error("Could not mark course purchase paid", updateError);
+    return new Response("Update failed", { status: 500 });
+  }
+
+  const customer = data.customer as { email?: unknown } | undefined;
+  await addToMailerLite(typeof customer?.email === "string" ? customer.email : "");
+
+  return new Response("OK", { status: 200 });
 }
 
 async function sendDeliveryEmail(
@@ -102,10 +163,9 @@ Deno.serve(async (req) => {
   // The signature covers the exact bytes Paystack sent, so the raw body must be
   // read before any JSON parsing.
   const rawBody = await req.text();
-  const signature = req.headers.get("x-paystack-signature") ?? "";
-  const expected = await hmacSha512Hex(PAYSTACK_SECRET_KEY, rawBody);
+  const signature = req.headers.get("x-paystack-signature");
 
-  if (!timingSafeEqual(signature, expected)) {
+  if (!(await verifyPaystackSignature(rawBody, signature, PAYSTACK_SECRET_KEY))) {
     console.warn("Rejected webhook with invalid signature");
     return new Response("Invalid signature", { status: 401 });
   }
@@ -132,6 +192,10 @@ Deno.serve(async (req) => {
 
   const supabase = createClient(SUPABASE_URL, SERVICE_ROLE_KEY);
 
+  if (isCourseReference(reference)) {
+    return fulfilCoursePurchase(supabase, reference, data, event);
+  }
+
   const { data: order, error: orderError } = await supabase
     .from("orders")
     .select("id, email, status, amount_cents, product_id, products(title, storage_path, access_url)")
@@ -143,8 +207,10 @@ Deno.serve(async (req) => {
     return new Response("Lookup failed", { status: 500 });
   }
   if (!order) {
-    console.error(`Webhook for unknown reference ${reference}`);
-    return new Response("Unknown reference", { status: 404 });
+    // Not an order this site created — e.g. a Paystack payment page such as
+    // Blank File's. Acknowledge it: a non-200 makes Paystack retry for days.
+    console.log(`Webhook for reference ${reference} with no matching order; acknowledged`);
+    return new Response("No matching order", { status: 200 });
   }
 
   // Paystack retries webhooks; a second delivery must not re-send the email.
