@@ -1,0 +1,123 @@
+/* Java From Zero: styles scoped to the course (§6.10). The rest of the site
+   stays light; everything here hangs off .jc-root, or .jc-portal for Radix
+   popovers, dialogs and drawers that render outside it. Loaded only with the
+   lazy course chunk. */
+
+.jc-root,
+.jc-portal {
+  --jc-bg: #0b1220;
+  --jc-surface: #111a2e;
+  --jc-raised: #16213a;
+  --jc-line: #24314f;
+  --jc-fg: #e6edf7;
+  --jc-muted: #9aa8bf;
+  --jc-cyan: #22d3ee;
+  --jc-coral: #ff7a6b;
+  --jc-ok: #34d399;
+  --jc-bad: #f87171;
+  --jc-warn: #fbbf24;
+  color-scheme: dark;
+}
+
+.jc-root {
+  min-height: 100vh;
+  background:
+    radial-gradient(1200px 600px at 85% -10%, rgba(34, 211, 238, 0.08), transparent 60%),
+    radial-gradient(900px 500px at -10% 10%, rgba(255, 122, 107, 0.06), transparent 60%),
+    var(--jc-bg);
+  color: var(--jc-fg);
+}
+
+.jc-root :focus-visible,
+.jc-portal :focus-visible {
+  outline: 2px solid var(--jc-cyan);
+  outline-offset: 2px;
+}
+
+/* Frosted panels (the "dark glass" brand direction). */
+.jc-glass {
+  background: rgba(17, 26, 46, 0.72);
+  border: 1px solid var(--jc-line);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+}
+
+/* ---- Lesson prose ---- */
+
+.jc-prose {
+  max-width: 70ch;
+  font-size: 1.0625rem;
+  line-height: 1.75;
+  overflow-wrap: break-word;
+}
+.jc-prose > * + * { margin-top: 1.1em; }
+.jc-prose h2 { font-size: 1.5rem; font-weight: 700; line-height: 1.3; margin-top: 2em; }
+.jc-prose h3 { font-size: 1.2rem; font-weight: 700; line-height: 1.35; margin-top: 1.6em; }
+.jc-prose h4 { font-weight: 700; margin-top: 1.4em; }
+.jc-prose strong { color: #fff; font-weight: 700; }
+.jc-prose a { color: var(--jc-cyan); text-decoration: underline; text-underline-offset: 3px; }
+.jc-prose ul { list-style: disc; padding-left: 1.4em; }
+.jc-prose ol { list-style: decimal; padding-left: 1.4em; }
+.jc-prose li + li { margin-top: 0.35em; }
+.jc-prose blockquote { border-left: 3px solid var(--jc-coral); padding-left: 1em; color: var(--jc-muted); }
+.jc-prose hr { border-color: var(--jc-line); }
+.jc-prose table { display: block; overflow-x: auto; border-collapse: collapse; font-size: 0.95rem; }
+.jc-prose th,
+.jc-prose td { border: 1px solid var(--jc-line); padding: 0.4em 0.75em; text-align: left; }
+.jc-prose th { background: var(--jc-raised); }
+.jc-prose :not(pre) > code {
+  font-family: "JetBrains Mono", ui-monospace, monospace;
+  font-size: 0.88em;
+  background: var(--jc-raised);
+  border: 1px solid var(--jc-line);
+  border-radius: 6px;
+  padding: 0.1em 0.35em;
+}
+
+/* ---- Code ---- */
+
+.jc-code {
+  font-family: "JetBrains Mono", ui-monospace, monospace;
+  font-size: 0.875rem;
+  line-height: 1.65;
+  tab-size: 4;
+}
+.jc-code-scroll { overflow-x: auto; -webkit-overflow-scrolling: touch; }
+.jc-line { display: block; padding: 0 1rem; min-height: 1.65em; white-space: pre; }
+.jc-line-hl { background: rgba(34, 211, 238, 0.12); box-shadow: inset 3px 0 0 var(--jc-cyan); }
+.jc-line-bad { background: rgba(248, 113, 113, 0.14); box-shadow: inset 3px 0 0 var(--jc-bad); }
+.jc-line-ok { background: rgba(52, 211, 153, 0.14); box-shadow: inset 3px 0 0 var(--jc-ok); }
+
+/* highlight.js tokens (Java only) */
+.jc-code .hljs-keyword,
+.jc-code .hljs-meta .hljs-keyword { color: #ff9e8f; }
+.jc-code .hljs-type,
+.jc-code .hljs-built_in,
+.jc-code .hljs-title.class_ { color: #7dd3fc; }
+.jc-code .hljs-title.function_ { color: #67e8f9; }
+.jc-code .hljs-string { color: #a7f3d0; }
+.jc-code .hljs-number,
+.jc-code .hljs-literal { color: #fcd34d; }
+.jc-code .hljs-comment { color: #7c8aa5; font-style: italic; }
+.jc-code .hljs-meta { color: #c4b5fd; }
+.jc-code .hljs-params,
+.jc-code .hljs-variable { color: var(--jc-fg); }
+
+/* ---- Print (cheat sheets, §6.6): no navigation, black-on-white code ---- */
+
+@media print {
+  .jc-root { background: #fff !important; color: #000 !important; min-height: 0; }
+  .jc-noprint,
+  ins.adsbygoogle,
+  .google-auto-placed { display: none !important; }
+  .jc-glass { background: #fff !important; border-color: #999 !important; backdrop-filter: none; }
+  .jc-prose { max-width: none; font-size: 11pt; line-height: 1.5; color: #000; }
+  .jc-prose strong,
+  .jc-prose a { color: #000; }
+  .jc-prose :not(pre) > code { background: #f2f2f2; border-color: #ccc; }
+  .jc-code,
+  .jc-code * { color: #000 !important; background: #fff !important; box-shadow: none !important; font-style: normal !important; }
+  .jc-code-scroll { overflow: visible; }
+  .jc-line { white-space: pre-wrap; }
+  .jc-print-break { break-inside: avoid; }
+}
