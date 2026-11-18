@@ -17,6 +17,12 @@ export interface GatedResource {
   title: string;
   fileUrl: string;
   fileName: string;
+  /** What the resource is, for the buttons: "workbook" → "Get the free workbook". */
+  noun: string;
+  /** Shown above the download button once unlocked. */
+  unlockedHint: string;
+  /** Optional small print under the buttons. */
+  unlockedNote?: string;
 }
 
 interface WhatsAppResourceGateProps {
@@ -76,12 +82,12 @@ export const WhatsAppResourceGate = ({ resource, source, autoFocus = false }: Wh
     return (
       <div className="space-y-3" role="status">
         <p className="text-center text-sm font-semibold text-neutral-900">
-          It&rsquo;s yours. Download it and open it in any browser.
+          It&rsquo;s yours. {resource.unlockedHint}
         </p>
         <Button asChild size="lg" className="w-full">
           <a href={resource.fileUrl} download={resource.fileName}>
             <Download aria-hidden="true" className="mr-2 h-5 w-5" />
-            Download the workbook
+            Download the {resource.noun}
           </a>
         </Button>
         <Button asChild variant="outline" size="lg" className="w-full">
@@ -90,9 +96,9 @@ export const WhatsAppResourceGate = ({ resource, source, autoFocus = false }: Wh
             Open it in your browser instead
           </a>
         </Button>
-        <p className="text-xs text-center text-muted-foreground">
-          Your answers save in the browser you fill it in, so stick to one device.
-        </p>
+        {resource.unlockedNote && (
+          <p className="text-xs text-center text-muted-foreground">{resource.unlockedNote}</p>
+        )}
       </div>
     );
   }
@@ -152,7 +158,7 @@ export const WhatsAppResourceGate = ({ resource, source, autoFocus = false }: Wh
         ) : (
           <>
             <MessageCircle aria-hidden="true" className="mr-2 h-4 w-4" />
-            Get the free workbook
+            Get the free {resource.noun}
           </>
         )}
       </Button>

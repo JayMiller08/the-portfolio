@@ -21,4 +21,7 @@ export const FIRST_YEAR_WORKBOOK = {
   fileUrl: "/downloads/the-first-year-cs-workbook.html",
   fileName: "The First-Year CS Workbook.html",
   image: "/images/first_year_cs_workbook_preview.png",
+  noun: "workbook",
+  unlockedHint: "Download it and open it in any browser.",
+  unlockedNote: "Your answers save in the browser you fill it in, so stick to one device.",
 } as const;
