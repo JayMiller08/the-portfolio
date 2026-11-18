@@ -14,10 +14,10 @@
 import { createClient, type SupabaseClient } from "https://esm.sh/@supabase/supabase-js@2.89.0";
 import { verifyPaystackSignature } from "../_shared/course/signature.ts";
 import { checkCourseCharge, isCourseReference } from "../_shared/course/purchase.ts";
+import { secretKey } from "../_shared/secretKey.ts";
 
 const PAYSTACK_SECRET_KEY = Deno.env.get("PAYSTACK_SECRET_KEY");
 const SUPABASE_URL = Deno.env.get("SUPABASE_URL")!;
-const SERVICE_ROLE_KEY = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
 const RESEND_API_KEY = Deno.env.get("RESEND_API_KEY");
 const FROM_EMAIL = Deno.env.get("STORE_FROM_EMAIL");
 const MAILERLITE_API_KEY = Deno.env.get("MAILERLITE_API_KEY");
@@ -190,7 +190,7 @@ Deno.serve(async (req) => {
     return new Response("Missing reference", { status: 400 });
   }
 
-  const supabase = createClient(SUPABASE_URL, SERVICE_ROLE_KEY);
+  const supabase = createClient(SUPABASE_URL, secretKey());
 
   if (isCourseReference(reference)) {
     return fulfilCoursePurchase(supabase, reference, data, event);

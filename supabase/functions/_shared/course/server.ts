@@ -1,21 +1,21 @@
 // Server-only helpers for the course Edge Functions (Deno). Not imported by the
-// browser or the unit tests: it needs the service-role key.
+// browser or the unit tests: it needs the project's secret key.
 
 import { createClient, type SupabaseClient, type User } from "https://esm.sh/@supabase/supabase-js@2.89.0";
+import { secretKey } from "../secretKey.ts";
 import { COURSE_PRODUCT } from "./config.ts";
 
 const SUPABASE_URL = Deno.env.get("SUPABASE_URL")!;
-const SERVICE_ROLE_KEY = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
 
-/** Service-role client. Bypasses RLS, so every query must filter by user. */
+/** Secret-key client. Bypasses RLS, so every query must filter by user. */
 export const adminClient = (): SupabaseClient =>
-  createClient(SUPABASE_URL, SERVICE_ROLE_KEY, { auth: { persistSession: false } });
+  createClient(SUPABASE_URL, secretKey(), { auth: { persistSession: false } });
 
 /**
  * The signed-in user behind a request, or null.
  *
- * The gateway's verify_jwt check also accepts the public anon key, which is not
- * a user, so every course function must resolve the user itself.
+ * The gateway's verify_jwt check also accepts the public (anon or publishable)
+ * key, which is not a user, so every course function must resolve the user itself.
  */
 export async function requireUser(req: Request, admin: SupabaseClient): Promise<User | null> {
   const header = req.headers.get("Authorization") ?? "";

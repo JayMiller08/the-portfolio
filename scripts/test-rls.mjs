@@ -6,8 +6,9 @@
 // when a check fails.
 //
 // Usage: npm run test:rls
-// Needs VITE_SUPABASE_URL and VITE_SUPABASE_ANON_KEY (.env) and
-// SUPABASE_SERVICE_ROLE_KEY (.env.local, gitignored).
+// Needs VITE_SUPABASE_URL and VITE_SUPABASE_ANON_KEY (.env, the publishable
+// sb_publishable_ key) and SUPABASE_SERVICE_ROLE_KEY (.env.local, gitignored,
+// the sb_secret_ key; the variable keeps its old name).
 
 import { createClient } from "@supabase/supabase-js";
 import { existsSync } from "node:fs";

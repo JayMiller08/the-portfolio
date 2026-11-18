@@ -7,10 +7,10 @@
 
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2.89.0";
 import { corsHeaders, jsonResponse } from "../_shared/cors.ts";
+import { secretKey } from "../_shared/secretKey.ts";
 
 const PAYSTACK_SECRET_KEY = Deno.env.get("PAYSTACK_SECRET_KEY");
 const SUPABASE_URL = Deno.env.get("SUPABASE_URL")!;
-const SERVICE_ROLE_KEY = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
 
 const DOWNLOAD_TTL_SECONDS = 60 * 60 * 24; // 24 hours
 
@@ -40,7 +40,7 @@ Deno.serve(async (req) => {
     return jsonResponse({ error: "Reference is required" }, 400, origin);
   }
 
-  const supabase = createClient(SUPABASE_URL, SERVICE_ROLE_KEY);
+  const supabase = createClient(SUPABASE_URL, secretKey());
 
   const { data: order, error: orderError } = await supabase
     .from("orders")
