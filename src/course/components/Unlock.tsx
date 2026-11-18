@@ -10,7 +10,9 @@ import { createCheckout } from "../lib/api";
 import { JcButton } from "./JcButton";
 import { useSignIn } from "./SignIn";
 
-export function UnlockCard({ compact }: { compact?: boolean }) {
+/** Starts checkout: asks a signed-out visitor to sign in first, otherwise
+ *  sends them to Paystack (or refreshes access if they've already paid). */
+export function useUnlock() {
   const { user } = useCourseAuth();
   const { open } = useSignIn();
   const queryClient = useQueryClient();
@@ -19,7 +21,7 @@ export function UnlockCard({ compact }: { compact?: boolean }) {
 
   const unlock = async () => {
     if (!user) {
-      open(`Sign in first, then you'll go straight to checkout. It's ${COURSE_PRICE_LABEL} once, for the whole course.`);
+      open(`Sign in first, then press Unlock again to go to checkout. It's ${COURSE_PRICE_LABEL} once, for the whole course.`);
       return;
     }
     setBusy(true);
@@ -38,13 +40,19 @@ export function UnlockCard({ compact }: { compact?: boolean }) {
     }
   };
 
+  return { unlock, busy, error };
+}
+
+export function UnlockCard({ compact }: { compact?: boolean }) {
+  const { unlock, busy, error } = useUnlock();
+
   return (
     <div className="jc-glass rounded-2xl p-5">
       {!compact && (
         <>
           <h2 className="text-lg font-bold">Unlock the whole course</h2>
           <ul className="mt-2 space-y-1 text-sm text-jc-muted">
-            <li>✓ Every lesson, in all five levels</li>
+            <li>✓ Every module as it's released, across all five levels</li>
             <li>✓ An auto-graded project per module, each one a green-ticked repo on your GitHub</li>
             <li>✓ Cheat sheets and extra practice for every module</li>
           </ul>

@@ -103,6 +103,8 @@
 .jc-code .hljs-params,
 .jc-code .hljs-variable { color: var(--jc-fg); }
 
+.jc-print-only { display: none; }
+
 /* ---- Print (cheat sheets, §6.6): no navigation, black-on-white code ---- */
 
 @media print {
@@ -120,4 +122,7 @@
   .jc-code-scroll { overflow: visible; }
   .jc-line { white-space: pre-wrap; }
   .jc-print-break { break-inside: avoid; }
+  /* Tabs: print every alternative, each with its label. */
+  .jc-tab-panel[hidden] { display: block !important; }
+  .jc-print-only { display: block; }
 }

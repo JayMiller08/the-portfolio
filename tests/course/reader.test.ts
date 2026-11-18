@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { highlightLines, parseLineSpec } from "../../src/course/lib/highlight";
 import { parseMeta } from "../../src/course/reader/CodeBlock";
 import { remarkGlossary } from "../../src/course/reader/glossary";
-import { neighbours, nextLesson, projectStatus, firstPaidLesson } from "../../src/course/lib/course";
+import { neighbours, nextLesson, projectStatus, firstPaidLesson, isFixture } from "../../src/course/lib/course";
 import { normaliseOutput } from "../../src/course/schemas/blocks";
 import type { CourseLesson, CourseProject, Outline, OutlineModule } from "../../src/course/lib/api";
 
@@ -121,6 +121,13 @@ describe("course navigation", () => {
 
   it("sends a new buyer to the first paid lesson", () => {
     expect(firstPaidLesson(outline)?.lesson.id).toBe("m2-a");
+  });
+});
+
+describe("isFixture", () => {
+  it("recognises only the platform's test module and project", () => {
+    expect(["m00-fixture", "p00-fixture", "m00-fixture-l01"].every(isFixture)).toBe(true);
+    expect(["m01", "m10", "p01", "p100", "b1"].some(isFixture)).toBe(false);
   });
 });
 

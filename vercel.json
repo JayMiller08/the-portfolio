@@ -20,6 +20,14 @@
             "destination": "/blank-file.html"
         },
         {
+            "source": "/java",
+            "destination": "/java.html"
+        },
+        {
+            "source": "/java/(.*)",
+            "destination": "/java.html"
+        },
+        {
             "source": "/(.*)",
             "destination": "/index.html"
         }

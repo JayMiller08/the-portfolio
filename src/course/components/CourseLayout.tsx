@@ -8,7 +8,7 @@ import { Coffee, UserRound } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { useCourseAuth } from "../auth/CourseAuth";
 import { CONTACT_EMAIL, COURSE_TITLE } from "../config";
-import { markLessonComplete, saveAttempt } from "../lib/api";
+import { importLocalProgress } from "../lib/api";
 import { clearLocal, hasLocalProgress, readLocal } from "../lib/localProgress";
 import { JcButton } from "./JcButton";
 import { SignInProvider, useSignIn } from "./SignIn";
@@ -22,7 +22,7 @@ function Header() {
   return (
     <header className="jc-noprint sticky top-0 z-40 border-b border-jc-line bg-jc-bg/85 backdrop-blur">
       <div className="mx-auto flex h-16 max-w-7xl items-center justify-between gap-3 px-4">
-        <Link to="/java/learn" className="flex items-center gap-2 font-bold">
+        <Link to="/java" className="flex items-center gap-2 font-bold">
           <span className="grid h-8 w-8 place-items-center rounded-lg bg-jc-cyan/15 text-jc-cyan">
             <Coffee className="h-4 w-4" aria-hidden />
           </span>
@@ -67,10 +67,7 @@ function ImportBanner() {
     setBusy(true);
     const local = readLocal();
     try {
-      for (const lessonId of local.completed) await markLessonComplete(user.id, lessonId);
-      for (const [lessonId, blocks] of Object.entries(local.attempts)) {
-        for (const [blockId, attempt] of Object.entries(blocks)) await saveAttempt(user.id, lessonId, blockId, attempt);
-      }
+      await importLocalProgress(user.id, local);
       clearLocal();
       await queryClient.invalidateQueries({ queryKey: ["jc"] });
       setDismissed(true);
@@ -124,9 +121,20 @@ export function CourseLayout() {
                 Jay Mthethwa
               </Link>
             </span>
-            <a href={`mailto:${CONTACT_EMAIL}`} className="underline underline-offset-4 hover:text-jc-fg">
-              {CONTACT_EMAIL}
-            </a>
+            <nav aria-label="Legal" className="flex flex-wrap items-center gap-x-4 gap-y-2">
+              <Link to="/java/terms" className="hover:text-jc-fg">
+                Terms
+              </Link>
+              <Link to="/java/privacy" className="hover:text-jc-fg">
+                Privacy
+              </Link>
+              <Link to="/java/refunds" className="hover:text-jc-fg">
+                Refunds
+              </Link>
+              <a href={`mailto:${CONTACT_EMAIL}`} className="underline underline-offset-4 hover:text-jc-fg">
+                {CONTACT_EMAIL}
+              </a>
+            </nav>
           </div>
         </footer>
       </div>

@@ -3,7 +3,11 @@
 
 import type { CourseLesson, CourseModule, CourseProject, Outline, OutlineModule, Submission } from "./api";
 
-export const lessonOpen = (lesson: CourseLesson, hasAccess: boolean) => lesson.is_preview || hasAccess;
+/** The platform's own test module and project (m00, p00). They're published
+ *  while the platform is being tested, but the sales page never lists them. */
+export const isFixture = (id: string) => /^(m00|p00)(-|$)/.test(id);
+
+export const lessonOpen =(lesson: CourseLesson, hasAccess: boolean) => lesson.is_preview || hasAccess;
 export const projectOpen = (project: CourseProject, hasAccess: boolean) => project.is_preview || hasAccess;
 export const resourcesOpen = (module: CourseModule, hasAccess: boolean) => module.is_preview || hasAccess;
 

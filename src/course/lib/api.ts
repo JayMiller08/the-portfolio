@@ -204,6 +204,29 @@ export async function saveAttempt(userId: string, lessonId: string, blockId: str
   fail("save attempt", error);
 }
 
+/** Copies progress saved in this browser to the account in two bulk writes. */
+export async function importLocalProgress(
+  userId: string,
+  local: { completed: string[]; attempts: Record<string, Record<string, Attempt>> },
+) {
+  const now = new Date().toISOString();
+  if (local.completed.length) {
+    const { error } = await supabase
+      .from("jc_lesson_progress")
+      .upsert(local.completed.map((lesson_id) => ({ user_id: userId, lesson_id, completed_at: now })), {
+        onConflict: "user_id,lesson_id",
+      });
+    fail("import progress", error);
+  }
+  const attempts = Object.entries(local.attempts).flatMap(([lesson_id, blocks]) =>
+    Object.entries(blocks).map(([block_id, a]) => ({ user_id: userId, lesson_id, block_id, ...a })),
+  );
+  if (attempts.length) {
+    const { error } = await supabase.from("jc_block_attempts").upsert(attempts, { onConflict: "user_id,lesson_id,block_id" });
+    fail("import attempts", error);
+  }
+}
+
 export async function markLessonComplete(userId: string, lessonId: string) {
   const { error } = await supabase
     .from("jc_lesson_progress")

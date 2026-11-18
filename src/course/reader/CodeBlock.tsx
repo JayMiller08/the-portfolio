@@ -6,6 +6,9 @@ import { Check, Copy } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { highlightLines, parseLineSpec } from "../lib/highlight";
 
+/** Fences that hold commands to type, labelled "Terminal" rather than "Output". */
+const SHELL_LANGS = new Set(["shell", "sh", "bash", "console", "powershell"]);
+
 /** Parses an info string such as `title="Greeter.java" highlight="2,4-6" broken`. */
 export function parseMeta(meta: string | null | undefined) {
   const attrs: Record<string, string> = {};
@@ -76,7 +79,15 @@ interface CodeBlockProps {
 export function CodeBlock({ code, lang, meta }: CodeBlockProps) {
   const { attrs, flags } = parseMeta(meta);
   const highlighted = useMemo(() => parseLineSpec(attrs.highlight), [attrs.highlight]);
-  const label = attrs.title ?? (lang === "java" ? "Java" : lang === "text" || !lang ? "Output" : lang);
+  const label =
+    attrs.title ??
+    (lang === "java"
+      ? "Java"
+      : lang && SHELL_LANGS.has(lang)
+        ? "Terminal"
+        : lang === "text" || !lang
+          ? "Output"
+          : lang);
   return (
     <figure className="jc-print-break my-6 overflow-hidden rounded-xl border border-jc-line bg-[#0d1526]">
       <figcaption className="flex items-center justify-between gap-2 border-b border-jc-line px-3 py-1.5 text-xs text-jc-muted">

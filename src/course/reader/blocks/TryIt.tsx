@@ -9,7 +9,8 @@ import { BlockShell, Explain, Feedback, InlineMd, JcButton, Live } from "./share
 export function TryIt({ block }: { block: TryitBlock }) {
   const { previous, record } = useBlock(block.id);
   const [done, setDone] = useState(false);
-  const label = block.tool === "jshell" ? "Try it in JShell" : "Try it in your IDE";
+  const label =
+    block.tool === "jshell" ? "Try it in JShell" : block.tool === "terminal" ? "Try it in a terminal" : "Try it in your IDE";
 
   return (
     <BlockShell label={label} icon={<Laptop className="h-4 w-4" aria-hidden />} previous={previous}>

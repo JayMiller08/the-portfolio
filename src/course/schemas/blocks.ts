@@ -84,7 +84,8 @@ export const walkthroughBlock = z.object({
 
 export const tryitBlock = z.object({
   id,
-  tool: z.enum(["jshell", "ide"]),
+  /** terminal: for steps before the JDK and IDE are set up (M1). */
+  tool: z.enum(["jshell", "ide", "terminal"]),
   instructions: text,
   code: z.string().optional(),
   expected: z.string().optional(),
@@ -115,6 +116,14 @@ export const revealBlock = z.object({
   body: text,
 });
 
+/** Not in §6.4: alternatives shown one at a time, e.g. setup steps per
+ *  operating system (§9 M1 L3, "use OS tabs"). Not interactive. Each body is
+ *  markdown. */
+export const tabsBlock = z.object({
+  id: id.optional(),
+  tabs: z.array(z.object({ label: text, body: text })).min(2),
+});
+
 export const BLOCK_SCHEMAS = {
   quiz: quizBlock,
   predict: predictBlock,
@@ -127,6 +136,7 @@ export const BLOCK_SCHEMAS = {
   callout: calloutBlock,
   video: videoBlock,
   reveal: revealBlock,
+  tabs: tabsBlock,
 } as const;
 
 export type BlockType = keyof typeof BLOCK_SCHEMAS;
@@ -151,6 +161,7 @@ export type TryitBlock = z.infer<typeof tryitBlock>;
 export type CalloutBlock = z.infer<typeof calloutBlock>;
 export type VideoBlock = z.infer<typeof videoBlock>;
 export type RevealBlock = z.infer<typeof revealBlock>;
+export type TabsBlock = z.infer<typeof tabsBlock>;
 
 /** Normalises output for comparison: unified line endings, trailing spaces
  *  trimmed on every line, trailing blank lines dropped (§6.4 predict). */

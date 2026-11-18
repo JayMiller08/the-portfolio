@@ -3,7 +3,7 @@
 // validated with the same zod schemas the content tooling uses. An invalid
 // block shows an error box in development and is skipped in production.
 
-import { memo, useMemo, type ComponentType } from "react";
+import { Component, memo, useMemo, type ComponentType, type ReactNode } from "react";
 import ReactMarkdown, { type Components } from "react-markdown";
 import remarkGfm from "remark-gfm";
 import { load as loadYaml } from "js-yaml";
@@ -20,6 +20,7 @@ import { Trace } from "./blocks/Trace";
 import { Walkthrough } from "./blocks/Walkthrough";
 import { TryIt } from "./blocks/TryIt";
 import { Callout, Reveal, Video } from "./blocks/Static";
+import { Tabs } from "./blocks/Tabs";
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 const RENDERERS: Record<BlockType, ComponentType<{ block: any }>> = {
@@ -34,6 +35,7 @@ const RENDERERS: Record<BlockType, ComponentType<{ block: any }>> = {
   callout: Callout,
   video: Video,
   reveal: Reveal,
+  tabs: Tabs,
 };
 
 /** Exactly one of `block` or `error` is set. */
@@ -61,8 +63,36 @@ const InteractiveBlock = memo(function InteractiveBlock({ type, source }: { type
     );
   }
   const Renderer = RENDERERS[type];
-  return <Renderer block={parsed.block} />;
+  return (
+    <BlockBoundary type={type}>
+      <Renderer block={parsed.block} />
+    </BlockBoundary>
+  );
 });
+
+/** If one block throws while rendering, only that block is replaced by a
+ *  short note; the rest of the lesson keeps working. */
+class BlockBoundary extends Component<{ type: BlockType; children: ReactNode }, { error: Error | null }> {
+  state = { error: null as Error | null };
+
+  static getDerivedStateFromError(error: Error) {
+    return { error };
+  }
+
+  componentDidCatch(error: Error) {
+    console.error(`[course] ${this.props.type} block failed to render:`, error);
+  }
+
+  render() {
+    if (!this.state.error) return this.props.children;
+    return (
+      <div role="alert" className="my-6 rounded-xl border border-dashed border-jc-line p-4 text-sm text-jc-muted">
+        This {this.props.type} block couldn't load. Refresh the page; if it keeps happening, let us know which lesson it was.
+        {import.meta.env.DEV && <pre className="mt-2 whitespace-pre-wrap text-jc-bad">{this.state.error.message}</pre>}
+      </div>
+    );
+  }
+}
 
 interface HastNode {
   type: string;
