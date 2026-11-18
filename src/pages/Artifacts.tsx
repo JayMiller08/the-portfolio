@@ -5,6 +5,7 @@ import { Link } from "react-router-dom";
 import { ProductCard, Product } from "@/components/ProductCard";
 import { useStorePrices } from "@/hooks/useStorePrices";
 import { FIRST_YEAR_WORKBOOK } from "@/data/firstYearWorkbook";
+import { AI_MARKETING_STARTER_KIT } from "@/data/aiMarketingStarterKit";
 
 const ArtifactsHeader = () => {
   const { theme, toggleTheme } = useTheme();
@@ -47,6 +48,14 @@ const digitalProducts: Product[] = [
     tag: FIRST_YEAR_WORKBOOK.tag,
     image: FIRST_YEAR_WORKBOOK.image,
     whatsappResource: FIRST_YEAR_WORKBOOK,
+  },
+  {
+    id: AI_MARKETING_STARTER_KIT.slug,
+    title: AI_MARKETING_STARTER_KIT.title,
+    description: AI_MARKETING_STARTER_KIT.description,
+    tag: AI_MARKETING_STARTER_KIT.tag,
+    image: AI_MARKETING_STARTER_KIT.image,
+    whatsappResource: AI_MARKETING_STARTER_KIT,
   },
   {
     id: "ai-framework",

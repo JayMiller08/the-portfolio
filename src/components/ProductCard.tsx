@@ -52,6 +52,7 @@ const getTagStyles = (tag: string) => {
         case "ebook":
             return `${baseStyle} bg-gradient-to-r from-violet-500/90 to-fuchsia-500/90 text-white border-white/20 dark:border-white/10`;
         case "free workbook":
+        case "free starter kit":
         case "free pdf guide":
             return `${baseStyle} bg-gradient-to-r from-emerald-500/90 to-teal-500/90 text-white border-white/20 dark:border-white/10`;
         case "notion template":
