@@ -31,14 +31,14 @@ export function Trace({ block }: { block: TraceBlock }) {
         <CodeLines code={block.code} />
       </div>
       <p className="mb-2 mt-4 text-sm text-jc-muted">
-        Fill in each variable's value at the end of every pass through the loop.
+        Fill in each variable's value after each step. In a loop, one step is one pass through the loop.
       </p>
       <div className="overflow-x-auto">
         <table className="w-full min-w-max border-collapse text-sm">
           <thead>
             <tr>
               <th scope="col" className="border border-jc-line bg-jc-raised px-2 py-1.5 text-left text-jc-muted">
-                Pass
+                Step
               </th>
               {block.columns.map((col) => (
                 <th key={col} scope="col" className="border border-jc-line bg-jc-raised px-2 py-1.5 text-left font-mono">
@@ -60,7 +60,7 @@ export function Trace({ block }: { block: TraceBlock }) {
                     ) : (
                       <span className="flex items-center gap-1">
                         <input
-                          aria-label={`${block.columns[c]}, pass ${r + 1}`}
+                          aria-label={`${block.columns[c]}, step ${r + 1}`}
                           value={values[cellKey(r, c)] ?? ""}
                           onChange={(e) => {
                             setValues((v) => ({ ...v, [cellKey(r, c)]: e.target.value }));
