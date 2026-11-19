@@ -3,7 +3,6 @@
 
 import { createClient, type SupabaseClient, type User } from "https://esm.sh/@supabase/supabase-js@2.89.0";
 import { secretKey } from "../secretKey.ts";
-import { COURSE_PRODUCT } from "./config.ts";
 
 const SUPABASE_URL = Deno.env.get("SUPABASE_URL")!;
 
@@ -26,15 +25,11 @@ export async function requireUser(req: Request, admin: SupabaseClient): Promise<
   return data.user;
 }
 
+/** Same rule as the RLS policies: a paid purchase, or a comp (jc_comps). */
 export async function userHasCourseAccess(admin: SupabaseClient, userId: string): Promise<boolean> {
-  const { count, error } = await admin
-    .from("jc_purchases")
-    .select("id", { count: "exact", head: true })
-    .eq("user_id", userId)
-    .eq("status", "paid")
-    .eq("product", COURSE_PRODUCT);
+  const { data, error } = await admin.rpc("has_course_access", { uid: userId });
   if (error) throw error;
-  return (count ?? 0) > 0;
+  return data === true;
 }
 
 /** The GitHub username from the user's linked GitHub identity, if any. This is

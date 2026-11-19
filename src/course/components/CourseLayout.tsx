@@ -11,6 +11,7 @@ import { CONTACT_EMAIL, COURSE_TITLE } from "../config";
 import { importLocalProgress } from "../lib/api";
 import { clearLocal, hasLocalProgress, readLocal } from "../lib/localProgress";
 import { JcButton } from "./JcButton";
+import { CheckoutProvider } from "./CheckoutWhatsApp";
 import { SignInProvider, useSignIn } from "./SignIn";
 
 function Header() {
@@ -104,6 +105,7 @@ function ImportBanner() {
 export function CourseLayout() {
   return (
     <SignInProvider>
+      <CheckoutProvider>
       <div className="jc-root font-sans antialiased">
         <a href="#jc-main" className="sr-only focus:not-sr-only focus:absolute focus:left-4 focus:top-4 focus:z-50 focus:rounded-lg focus:bg-jc-cyan focus:px-3 focus:py-2 focus:text-jc-bg">
           Skip to content
@@ -138,6 +140,7 @@ export function CourseLayout() {
           </div>
         </footer>
       </div>
+      </CheckoutProvider>
     </SignInProvider>
   );
 }

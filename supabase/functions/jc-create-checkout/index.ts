@@ -11,6 +11,7 @@ import {
   COURSE_PRODUCT,
   COURSE_REFERENCE_PREFIX,
 } from "../_shared/course/config.ts";
+import { normalizePhone } from "../_shared/course/phone.ts";
 import { adminClient, requireUser, userHasCourseAccess } from "../_shared/course/server.ts";
 
 const PAYSTACK_SECRET_KEY = Deno.env.get("PAYSTACK_SECRET_KEY");
@@ -37,6 +38,50 @@ Deno.serve(async (req) => {
   } catch (err) {
     console.error("Access check failed", err);
     return jsonResponse({ error: "Could not start checkout. Please try again." }, 500, origin);
+  }
+
+  // A WhatsApp number (with consent) is required before buying: Jay invites
+  // buyers to the course's WhatsApp community. A number given earlier is reused.
+  let payload: { whatsapp?: unknown; consent?: unknown } = {};
+  try {
+    payload = await req.json();
+  } catch {
+    // no body: fine if the profile already has a number
+  }
+  const { data: profile } = await admin
+    .from("jc_profiles")
+    .select("whatsapp_e164")
+    .eq("user_id", user.id)
+    .maybeSingle();
+
+  if (typeof payload.whatsapp === "string" && payload.whatsapp.trim()) {
+    const phone = normalizePhone(payload.whatsapp);
+    if (!phone.ok) return jsonResponse({ error: phone.error, needsWhatsapp: true }, 400, origin);
+    if (payload.consent !== true) {
+      return jsonResponse({ error: "Please tick the box to agree to WhatsApp messages.", needsWhatsapp: true }, 400, origin);
+    }
+    const consentedAt = new Date().toISOString();
+    const { error: profileError } = await admin
+      .from("jc_profiles")
+      .upsert({ user_id: user.id, whatsapp_e164: phone.e164, whatsapp_consented_at: consentedAt }, { onConflict: "user_id" });
+    if (profileError) {
+      console.error("Could not save WhatsApp number", profileError);
+      return jsonResponse({ error: "Could not save your number. Please try again." }, 500, origin);
+    }
+    // The shared opted-in list; a repeat of the same number is not an error.
+    const { error: leadError } = await admin.from("whatsapp_leads").insert({
+      phone: phone.e164,
+      resource_slug: COURSE_PRODUCT,
+      source: "course_checkout",
+      consented_at: consentedAt,
+    });
+    if (leadError && leadError.code !== "23505") console.error("Could not add to whatsapp_leads", leadError);
+  } else if (!profile?.whatsapp_e164) {
+    return jsonResponse(
+      { error: "Please add your WhatsApp number before you pay.", needsWhatsapp: true },
+      400,
+      origin,
+    );
   }
 
   const email = user.email;

@@ -25,7 +25,7 @@ import {
 } from "lucide-react";
 import { useDocumentMeta } from "@/hooks/useDocumentMeta";
 import { cn } from "@/lib/utils";
-import { COMMUNITY_URL, COURSE_PRICE_LABEL, COURSE_TITLE, LEVEL_NAMES } from "../config";
+import { COURSE_PRICE_LABEL, COURSE_TITLE, LEVEL_NAMES } from "../config";
 import { useAccess, useOutline } from "../data/hooks";
 import type { OutlineModule } from "../lib/api";
 import { isFixture, lessonPath, moduleLabel } from "../lib/course";
@@ -202,7 +202,7 @@ export default function SalesPage() {
     { icon: FileText, title: "Cheat sheets", text: "One printable page per module." },
     { icon: PenLine, title: "Extra practice", text: "Exercises from warm-up to tricky, with answers behind a button." },
     { icon: GraduationCap, title: "Exam tips", text: "Callouts on how each topic shows up in university tests." },
-    ...(COMMUNITY_URL ? [{ icon: Users, title: "Community", text: "Ask questions and share your wins with other students." }] : []),
+    { icon: Users, title: "WhatsApp community", text: "Ask questions, share your green ticks and get unstuck with other learners." },
   ];
 
   return (
@@ -377,6 +377,7 @@ export default function SalesPage() {
               "Lifetime access to the whole course",
               "Future modules included, at no extra cost",
               "Every project, hint and solution walkthrough",
+              "An invite to the learners' WhatsApp community",
               "No subscription, nothing renews",
             ].map((line) => (
               <li key={line} className="flex gap-2">

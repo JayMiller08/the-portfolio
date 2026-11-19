@@ -106,11 +106,15 @@ export async function fetchOutline(): Promise<Outline> {
   };
 }
 
-/** True once a paid purchase exists for the signed-in user. */
+/** Whether the signed-in user has full access: a paid purchase or a comp.
+ *  Uses the same database function as the RLS policies, so the UI and the
+ *  data always agree. */
 export async function fetchAccess(): Promise<boolean> {
-  const { data, error } = await supabase.from("jc_purchases").select("id").eq("status", "paid").limit(1);
+  const { data: auth } = await supabase.auth.getUser();
+  if (!auth.user) return false;
+  const { data, error } = await supabase.rpc("has_course_access", { uid: auth.user.id });
   fail("access", error);
-  return (data ?? []).length > 0;
+  return data === true;
 }
 
 export async function fetchPurchase(): Promise<{ status: string; paid_at: string | null } | null> {
@@ -182,8 +186,17 @@ export async function fetchAttempts(lessonId: string): Promise<Record<string, At
   return Object.fromEntries((data ?? []).map((r) => [r.block_id, { attempts: r.attempts, last_correct: r.last_correct }]));
 }
 
-export async function fetchProfile(): Promise<{ display_name: string | null; github_username: string | null } | null> {
-  const { data, error } = await supabase.from("jc_profiles").select("display_name, github_username").maybeSingle();
+export interface Profile {
+  display_name: string | null;
+  github_username: string | null;
+  whatsapp_e164: string | null;
+}
+
+export async function fetchProfile(): Promise<Profile | null> {
+  const { data, error } = await supabase
+    .from("jc_profiles")
+    .select("display_name, github_username, whatsapp_e164")
+    .maybeSingle();
   fail("profile", error);
   return data;
 }
@@ -250,8 +263,13 @@ async function functionError(error: unknown, fallback: string): Promise<Error> {
   return new Error(fallback);
 }
 
-export async function createCheckout(): Promise<{ alreadyPaid?: boolean; authorization_url?: string }> {
-  const { data, error } = await supabase.functions.invoke("jc-create-checkout", { body: {} });
+/** Starts checkout. The server requires a WhatsApp number with consent the
+ *  first time; pass it here (it's reused on later attempts). */
+export async function createCheckout(
+  whatsapp?: { number: string; consent: boolean },
+): Promise<{ alreadyPaid?: boolean; authorization_url?: string }> {
+  const body = whatsapp ? { whatsapp: whatsapp.number, consent: whatsapp.consent } : {};
+  const { data, error } = await supabase.functions.invoke("jc-create-checkout", { body });
   if (error) throw await functionError(error, "Could not start checkout. Please try again.");
   return data;
 }

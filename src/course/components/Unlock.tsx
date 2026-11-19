@@ -1,46 +1,30 @@
 // The unlock card and the locked-lesson panel (§5 locked state). A locked page
 // shows only metadata and a teaser written for it, never the real content.
 
-import { useState } from "react";
 import { Lock } from "lucide-react";
-import { useQueryClient } from "@tanstack/react-query";
 import { useCourseAuth } from "../auth/CourseAuth";
 import { COURSE_PRICE_LABEL } from "../config";
-import { createCheckout } from "../lib/api";
+import { useCheckout } from "./CheckoutWhatsApp";
 import { JcButton } from "./JcButton";
 import { useSignIn } from "./SignIn";
 
-/** Starts checkout: asks a signed-out visitor to sign in first, otherwise
- *  sends them to Paystack (or refreshes access if they've already paid). */
+/** Starts checkout: a signed-out visitor is asked to sign in first; a
+ *  signed-in one gets the WhatsApp step, then Paystack. Progress and errors
+ *  show inside that step, so callers only need `unlock`. */
 export function useUnlock() {
   const { user } = useCourseAuth();
   const { open } = useSignIn();
-  const queryClient = useQueryClient();
-  const [busy, setBusy] = useState(false);
-  const [error, setError] = useState("");
+  const { start } = useCheckout();
 
-  const unlock = async () => {
+  const unlock = () => {
     if (!user) {
       open(`Sign in first, then press Unlock again to go to checkout. It's ${COURSE_PRICE_LABEL} once, for the whole course.`);
       return;
     }
-    setBusy(true);
-    setError("");
-    try {
-      const result = await createCheckout();
-      if (result.alreadyPaid) {
-        await queryClient.invalidateQueries({ queryKey: ["jc"] });
-        setBusy(false);
-        return;
-      }
-      if (result.authorization_url) window.location.assign(result.authorization_url);
-    } catch (e) {
-      setError((e as Error).message);
-      setBusy(false);
-    }
+    start();
   };
 
-  return { unlock, busy, error };
+  return { unlock, busy: false, error: "" };
 }
 
 export function UnlockCard({ compact }: { compact?: boolean }) {
@@ -55,6 +39,7 @@ export function UnlockCard({ compact }: { compact?: boolean }) {
             <li>✓ Every module as it's released, across all five levels</li>
             <li>✓ An auto-graded project per module, each one a green-ticked repo on your GitHub</li>
             <li>✓ Cheat sheets and extra practice for every module</li>
+            <li>✓ An invite to the learners' WhatsApp community</li>
           </ul>
         </>
       )}

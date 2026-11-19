@@ -23,6 +23,7 @@ Our information officer is [JAY TO CONFIRM: name], reachable at
 | **Course progress**: lessons completed and attempts at checks | To show your progress and let you continue where you left off |
 | **Project submissions**: your repo link and the checker's results | To record which projects you've passed |
 | **Payment reference, amount and status** | To give you access, handle refunds and keep financial records |
+| **WhatsApp number** (asked for before you pay, with your consent) | To invite you to the course's WhatsApp community and send course news. You can opt out at any time |
 
 We **never** receive or store your card details. Paystack handles the payment
 and only tells us whether it succeeded.

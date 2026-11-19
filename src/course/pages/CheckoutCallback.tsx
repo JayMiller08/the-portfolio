@@ -122,12 +122,16 @@ export default function CheckoutCallback() {
             Go to your dashboard
           </Link>
         </div>
-        {COMMUNITY_URL && (
+        {COMMUNITY_URL ? (
           <p className="mt-6 text-sm">
             <a href={COMMUNITY_URL} target="_blank" rel="noopener noreferrer" className="text-jc-cyan underline underline-offset-4">
-              Join the community
+              Join the WhatsApp community
             </a>{" "}
             to ask questions and share your wins.
+          </p>
+        ) : (
+          <p className="mt-6 text-sm text-jc-muted">
+            Your invite to the WhatsApp community goes to the number you gave before paying.
           </p>
         )}
       </Panel>

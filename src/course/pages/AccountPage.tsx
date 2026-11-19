@@ -6,7 +6,7 @@ import { Github, LogOut } from "lucide-react";
 import { useDocumentMeta } from "@/hooks/useDocumentMeta";
 import { useCourseAuth } from "../auth/CourseAuth";
 import { CONTACT_EMAIL, COURSE_TITLE } from "../config";
-import { useProfile, usePurchase } from "../data/hooks";
+import { useAccess, useProfile, usePurchase } from "../data/hooks";
 import { JcButton } from "../components/JcButton";
 import { useSignIn } from "../components/SignIn";
 import { UnlockCard } from "../components/Unlock";
@@ -18,6 +18,7 @@ export default function AccountPage() {
   const { open } = useSignIn();
   const navigate = useNavigate();
   const purchase = usePurchase();
+  const access = useAccess();
   const profile = useProfile();
   const [linkError, setLinkError] = useState("");
 
@@ -36,7 +37,9 @@ export default function AccountPage() {
   const github = user.identities?.find((i) => i.provider === "github");
   const githubName =
     (github?.identity_data?.user_name as string | undefined) ?? profile.data?.github_username ?? null;
-  const paid = purchase.data?.status === "paid";
+  // Access can come from a purchase or a comp (free access), so ask the same
+  // database function the paywall uses; the purchase only supplies the date.
+  const paid = access.hasAccess;
 
   return (
     <div className="mx-auto max-w-2xl space-y-6">
@@ -49,13 +52,15 @@ export default function AccountPage() {
 
       <section className="jc-glass rounded-2xl p-5">
         <h2 className="text-sm font-semibold uppercase tracking-wider text-jc-muted">Course access</h2>
-        {purchase.isLoading ? (
+        {purchase.isLoading || access.isLoading ? (
           <p className="mt-1 text-jc-muted">Checking…</p>
         ) : paid ? (
           <p className="mt-1 text-jc-ok">
             ✓ Full course unlocked
-            {purchase.data?.paid_at && (
+            {purchase.data?.status === "paid" && purchase.data.paid_at ? (
               <span className="text-jc-muted"> since {new Date(purchase.data.paid_at).toLocaleDateString()}</span>
+            ) : (
+              <span className="text-jc-muted"> (free access)</span>
             )}
           </p>
         ) : (
