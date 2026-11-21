@@ -117,6 +117,15 @@ export async function fetchAccess(): Promise<boolean> {
   return data === true;
 }
 
+/** True for a reviewer comp: solutions open without a passing submission. */
+export async function fetchReviewer(): Promise<boolean> {
+  const { data: auth } = await supabase.auth.getUser();
+  if (!auth.user) return false;
+  const { data, error } = await supabase.rpc("is_course_reviewer");
+  fail("reviewer", error);
+  return data === true;
+}
+
 export async function fetchPurchase(): Promise<{ status: string; paid_at: string | null } | null> {
   const { data, error } = await supabase
     .from("jc_purchases")

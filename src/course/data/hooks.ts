@@ -15,6 +15,7 @@ import {
   fetchProgress,
   fetchProjectContent,
   fetchPurchase,
+  fetchReviewer,
   fetchSolution,
   fetchSubmissions,
 } from "../lib/api";
@@ -36,6 +37,18 @@ export function useAccess() {
     staleTime: 60_000,
   });
   return { ...query, hasAccess: !!user && query.data === true };
+}
+
+/** Whether the signed-in user has a reviewer comp (solutions open without passing). */
+export function useReviewer() {
+  const { user } = useCourseAuth();
+  const query = useQuery({
+    queryKey: ["jc", "reviewer", user?.id],
+    queryFn: fetchReviewer,
+    enabled: !!user,
+    staleTime: 60_000,
+  });
+  return { ...query, isReviewer: !!user && query.data === true };
 }
 
 export function usePurchase() {
@@ -110,12 +123,13 @@ export function useProjectContent(projectId: string | undefined, enabled: boolea
   });
 }
 
-export function useSolution(projectId: string | undefined, passing: boolean) {
+/** The solution walkthrough, fetched only once it can open: a passing submission, or a reviewer comp. */
+export function useSolution(projectId: string | undefined, canOpen: boolean) {
   const { user } = useCourseAuth();
   return useQuery({
-    queryKey: ["jc", "solution", projectId, user?.id, passing],
+    queryKey: ["jc", "solution", projectId, user?.id, canOpen],
     queryFn: () => fetchSolution(projectId!),
-    enabled: !!user && !!projectId && passing,
+    enabled: !!user && !!projectId && canOpen,
   });
 }
 

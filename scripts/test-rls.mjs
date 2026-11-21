@@ -54,7 +54,7 @@ async function makeUser(label) {
   createdUsers.push(user.user.id);
   const client = createClient(URL, ANON, opts);
   await must(`sign in ${label}`, client.auth.signInWithPassword({ email, password }));
-  return { id: user.user.id, client };
+  return { id: user.user.id, email, client };
 }
 
 const contentRows = async (client, lessonId) => {
@@ -84,6 +84,7 @@ async function seed() {
 }
 
 async function cleanup() {
+  await service.from("jc_comps").delete().like("email", `rls-test-${RUN}-%`);
   for (const id of createdUsers) {
     await service.from("jc_submissions").delete().eq("user_id", id);
     await service.from("jc_purchases").delete().eq("user_id", id);
@@ -143,6 +144,26 @@ try {
   }));
   check("can read the solution once passing", (await solutionRows()) === 1);
   check("unpaid user still cannot read locked content", (await contentRows(unpaid.client, LOCKED_LESSON)) === 0);
+
+  console.log("\n— comps (free access granted with the service role)");
+  const comp = await makeUser("comp");
+  const reviewer = await makeUser("reviewer");
+  await must("grant comps", service.from("jc_comps").insert([
+    { email: comp.email, reason: "rls test", can_review: false },
+    { email: reviewer.email, reason: "rls test", can_review: true },
+  ]));
+  const solutionsFor = async (client) => {
+    const { data } = await client.from("jc_project_solutions").select("project_id").eq("project_id", PROJECT);
+    return (data ?? []).length;
+  };
+  check("a comp can read non-preview lesson content", (await contentRows(comp.client, LOCKED_LESSON)) === 1);
+  check("a plain comp cannot read a solution before passing", (await solutionsFor(comp.client)) === 0);
+  check("a reviewer comp can read a solution without passing", (await solutionsFor(reviewer.client)) === 1);
+  const { data: compIsReviewer } = await comp.client.rpc("is_course_reviewer");
+  const { data: reviewerIsReviewer } = await reviewer.client.rpc("is_course_reviewer");
+  check("is_course_reviewer answers for the caller only", compIsReviewer === false && reviewerIsReviewer === true);
+  const { error: anonReviewerError } = await anon.rpc("is_course_reviewer");
+  check("signed-out visitors cannot call is_course_reviewer", !!anonReviewerError, "call succeeded");
 
   const { data: stats, error: statsError } = await paid.client.from("jc_stats_overview").select("*");
   check("ops views are hidden from learners", !!statsError || (stats ?? []).length === 0);

@@ -8,7 +8,7 @@ import { Clock, ExternalLink, Github, Lock } from "lucide-react";
 import { useDocumentMeta } from "@/hooks/useDocumentMeta";
 import { useCourseAuth } from "../auth/CourseAuth";
 import { COURSE_TITLE } from "../config";
-import { useAccess, useGlossary, useOutline, useProjectContent, useSolution, useSubmissions } from "../data/hooks";
+import { useAccess, useGlossary, useOutline, useProjectContent, useReviewer, useSolution, useSubmissions } from "../data/hooks";
 import { verifyProject, type VerifyCheck, type VerifyProjectResult } from "../lib/api";
 import { moduleLabel, modulePath, projectOpen, projectStatus } from "../lib/course";
 import { GlossaryProvider } from "../reader/glossary";
@@ -171,7 +171,9 @@ export default function ProjectPage() {
   const content = useProjectContent(project?.id, isOpen);
   const status = project ? projectStatus(project, access.hasAccess, submissions.data) : "locked";
   const submission = submissions.data?.find((s) => s.project_id === project?.id);
-  const solution = useSolution(project?.id, status === "passing");
+  const { isReviewer } = useReviewer();
+  const solutionOpen = status === "passing" || isReviewer;
+  const solution = useSolution(project?.id, solutionOpen);
 
   useDocumentMeta({
     title: project ? `Project: ${project.title} | ${COURSE_TITLE}` : COURSE_TITLE,
@@ -273,7 +275,10 @@ export default function ProjectPage() {
               <h2 id="jc-solution" className="text-2xl font-bold">
                 Solution walkthrough
               </h2>
-              {status === "passing" ? (
+              {solutionOpen && status !== "passing" && (
+                <p className="mt-2 text-sm text-jc-muted">Reviewer access: shown without a passing submission.</p>
+              )}
+              {solutionOpen ? (
                 solution.isLoading ? (
                   <Loading label="Loading the solution…" />
                 ) : solution.data ? (
