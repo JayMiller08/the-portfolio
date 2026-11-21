@@ -2,11 +2,12 @@
 
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
-import { Github, LogOut } from "lucide-react";
+import { LogOut } from "lucide-react";
 import { useDocumentMeta } from "@/hooks/useDocumentMeta";
 import { useCourseAuth } from "../auth/CourseAuth";
 import { CONTACT_EMAIL, COURSE_TITLE } from "../config";
 import { useAccess, useProfile, usePurchase } from "../data/hooks";
+import { GitHubMark } from "../components/GitHubMark";
 import { JcButton } from "../components/JcButton";
 import { useSignIn } from "../components/SignIn";
 import { UnlockCard } from "../components/Unlock";
@@ -82,7 +83,7 @@ export default function AccountPage() {
         <h2 className="text-sm font-semibold uppercase tracking-wider text-jc-muted">GitHub</h2>
         {githubLinked ? (
           <p className="mt-1 flex items-center gap-2">
-            <Github className="h-4 w-4" aria-hidden /> Linked{githubName ? `: @${githubName}` : ""}
+            <GitHubMark className="h-4 w-4" /> Linked{githubName ? `: @${githubName}` : ""}
           </p>
         ) : (
           <>
@@ -92,7 +93,7 @@ export default function AccountPage() {
               className="mt-3"
               onClick={() => linkGitHub().catch((e) => setLinkError((e as Error).message))}
             >
-              <Github className="h-4 w-4" aria-hidden /> Link GitHub
+              <GitHubMark className="h-4 w-4" /> Link GitHub
             </JcButton>
             {linkError && (
               <p className="mt-2 text-sm text-jc-bad" role="alert">

@@ -2,7 +2,7 @@
 // level, project board and the "Your GitHub portfolio" panel.
 
 import { Link } from "react-router-dom";
-import { ArrowRight, Github, Users } from "lucide-react";
+import { ArrowRight, Users } from "lucide-react";
 import { useDocumentMeta } from "@/hooks/useDocumentMeta";
 import { cn } from "@/lib/utils";
 import { useCourseAuth } from "../auth/CourseAuth";
@@ -10,6 +10,7 @@ import { COMMUNITY_URL, COURSE_TITLE, LEVEL_NAMES } from "../config";
 import { useAccess, useOutline, useProgress, useSubmissions } from "../data/hooks";
 import type { OutlineModule } from "../lib/api";
 import { lessonPath, lessonsDone, moduleLabel, modulePath, nextLesson, projectPath, projectStatus, releasedModules } from "../lib/course";
+import { GitHubMark } from "../components/GitHubMark";
 import { JcButton } from "../components/JcButton";
 import { useSignIn } from "../components/SignIn";
 import { StatusChip } from "../components/StatusChip";
@@ -139,7 +140,7 @@ export default function Dashboard() {
               <p className="font-semibold">Link GitHub so we can check your projects</p>
               <p className="mt-1 text-sm text-jc-muted">Projects are graded on your own GitHub repos.</p>
               <JcButton variant="ghost" className="mt-3" onClick={() => linkGitHub().catch(() => {})}>
-                <Github className="h-4 w-4" aria-hidden /> Link GitHub
+                <GitHubMark className="h-4 w-4" /> Link GitHub
               </JcButton>
             </div>
           )}

@@ -2,9 +2,10 @@
 // useSignIn().open("why"). GitHub first (§6.1), email magic link as fallback.
 
 import { createContext, useCallback, useContext, useState, type FormEvent, type ReactNode } from "react";
-import { Github, Mail } from "lucide-react";
+import { Mail } from "lucide-react";
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { useCourseAuth } from "../auth/CourseAuth";
+import { GitHubMark } from "./GitHubMark";
 import { JcButton } from "./JcButton";
 
 const SignInContext = createContext<{ open: (reason?: string) => void }>({ open: () => {} });
@@ -58,14 +59,14 @@ function SignInDialog({ reason, onClose }: { reason: string | null; onClose: () 
         }
       }}
     >
-      <DialogContent className="jc-portal max-w-md rounded-2xl border-jc-line bg-jc-surface text-jc-fg [&>button]:text-jc-fg">
+      <DialogContent className="jc-portal max-w-md rounded-2xl border-jc-line bg-jc-surface text-jc-fg [&>button.absolute]:text-jc-fg">
         <DialogHeader>
           <DialogTitle className="text-xl">Sign in to Java From Zero</DialogTitle>
           <DialogDescription className="text-jc-muted">{reason}</DialogDescription>
         </DialogHeader>
 
         <JcButton onClick={github} className="w-full bg-white text-black hover:bg-white/90">
-          <Github className="h-5 w-5" aria-hidden /> Continue with GitHub
+          <GitHubMark className="h-5 w-5" /> Continue with GitHub
         </JcButton>
         <p className="-mt-2 text-xs text-jc-muted">
           Recommended. Your GitHub username is how we check your projects.

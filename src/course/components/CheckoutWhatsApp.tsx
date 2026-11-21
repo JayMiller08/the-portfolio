@@ -65,7 +65,7 @@ function CheckoutDialog({ onClose }: { onClose: () => void }) {
 
   return (
     <Dialog open onOpenChange={(o) => !o && !busy && onClose()}>
-      <DialogContent className="jc-portal max-w-md rounded-2xl border-jc-line bg-jc-surface text-jc-fg [&>button]:text-jc-fg">
+      <DialogContent className="jc-portal max-w-md rounded-2xl border-jc-line bg-jc-surface text-jc-fg [&>button.absolute]:text-jc-fg">
         <DialogHeader>
           <DialogTitle className="text-xl">One step before you pay</DialogTitle>
           <DialogDescription className="text-jc-muted">

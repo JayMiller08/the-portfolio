@@ -98,7 +98,7 @@ export function ModuleDrawer(props: Props) {
           <Menu className="h-4 w-4" aria-hidden /> Module contents
         </button>
       </SheetTrigger>
-      <SheetContent side="left" className="jc-portal w-[85vw] max-w-sm overflow-y-auto border-jc-line bg-jc-surface p-4 text-jc-fg [&>button]:text-jc-fg">
+      <SheetContent side="left" className="jc-portal w-[85vw] max-w-sm overflow-y-auto border-jc-line bg-jc-surface p-4 text-jc-fg [&>button.absolute]:text-jc-fg">
         <SheetTitle className="sr-only">Module contents</SheetTitle>
         <Contents {...props} onNavigate={() => setOpen(false)} />
       </SheetContent>

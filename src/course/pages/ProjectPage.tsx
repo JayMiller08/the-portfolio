@@ -4,13 +4,14 @@
 import { useEffect, useMemo, useState, type FormEvent } from "react";
 import { Link, useParams } from "react-router-dom";
 import { useQueryClient } from "@tanstack/react-query";
-import { Clock, ExternalLink, Github, Lock } from "lucide-react";
+import { Clock, ExternalLink, Lock } from "lucide-react";
 import { useDocumentMeta } from "@/hooks/useDocumentMeta";
 import { useCourseAuth } from "../auth/CourseAuth";
 import { COURSE_TITLE } from "../config";
 import { useAccess, useGlossary, useOutline, useProjectContent, useReviewer, useSolution, useSubmissions } from "../data/hooks";
 import { verifyProject, type VerifyCheck, type VerifyProjectResult } from "../lib/api";
 import { moduleLabel, modulePath, projectOpen, projectStatus } from "../lib/course";
+import { GitHubMark } from "../components/GitHubMark";
 import { GlossaryProvider } from "../reader/glossary";
 import { LessonMarkdown } from "../reader/LessonMarkdown";
 import { Feedback, JcButton, Mark } from "../reader/blocks/shared";
@@ -87,7 +88,7 @@ function SubmitBox({ projectId, existingRepo }: { projectId: string; existingRep
       <div className="jc-glass rounded-2xl p-5">
         <p className="font-semibold">Sign in to check your project</p>
         <JcButton className="mt-3" onClick={() => open("Sign in with GitHub so we can check your project repo.")}>
-          <Github className="h-4 w-4" aria-hidden /> Sign in
+          <GitHubMark className="h-4 w-4" /> Sign in
         </JcButton>
       </div>
     );
@@ -240,7 +241,7 @@ export default function ProjectPage() {
                     rel="noopener noreferrer"
                     className="mt-3 inline-flex min-h-11 items-center gap-2 rounded-xl bg-white px-4 text-sm font-semibold text-black hover:bg-white/90"
                   >
-                    <Github className="h-4 w-4" aria-hidden /> Use this template <ExternalLink className="h-3.5 w-3.5" aria-hidden />
+                    <GitHubMark className="h-4 w-4" /> Use this template <ExternalLink className="h-3.5 w-3.5" aria-hidden />
                   </a>
                 </li>
                 <li className="jc-glass rounded-2xl p-4">
