@@ -1,3 +1,4 @@
+import { lazy, Suspense } from "react";
 import { Toaster } from "@/components/ui/toaster";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
@@ -15,6 +16,8 @@ import Admin from "./pages/Admin";
 import Affiliates from "./pages/Affiliates";
 import CheckoutSuccess from "./pages/CheckoutSuccess";
 import NotFound from "./pages/NotFound";
+
+const CourseApp = lazy(() => import("./course/CourseApp"));
 
 const queryClient = new QueryClient();
 
@@ -37,6 +40,15 @@ const App = () => (
               <Route path="/admin" element={<Admin />} />
               <Route path="/affiliates" element={<Affiliates />} />
               <Route path="/checkout/success" element={<CheckoutSuccess />} />
+              {/* Java From Zero course: one lazy chunk, so the rest of the site stays light. */}
+              <Route
+                path="/java/*"
+                element={
+                  <Suspense fallback={<div className="min-h-screen bg-jc-bg" />}>
+                    <CourseApp />
+                  </Suspense>
+                }
+              />
               {/* ADD ALL CUSTOM ROUTES ABOVE THE CATCH-ALL "*" ROUTE */}
               <Route path="*" element={<NotFound />} />
             </Routes>

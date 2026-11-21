@@ -9,9 +9,21 @@ const stripTrailingSlash = (url: string) => url.replace(/\/+$/, "");
 const allowed = [
   Deno.env.get("SITE_URL") ?? "",
   "http://localhost:8080",
+  // 8080 is often taken by another local project, so Vite falls back to 8081.
+  "http://localhost:8081",
 ]
   .filter(Boolean)
   .map(stripTrailingSlash);
+
+/**
+ * The recognised site origin a request came from, or null. Lets a checkout
+ * started on localhost return to localhost after paying, while any other
+ * origin falls back to SITE_URL.
+ */
+export function allowedOrigin(origin: string | null): string | null {
+  const normalised = origin ? stripTrailingSlash(origin) : "";
+  return normalised && allowed.includes(normalised) ? normalised : null;
+}
 
 export function corsHeaders(origin: string | null): Record<string, string> {
   // Echo the origin back only when it is one we recognise, so the functions

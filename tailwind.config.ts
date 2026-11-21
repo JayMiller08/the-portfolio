@@ -23,6 +23,22 @@ export default {
         mono: ['"JetBrains Mono"', "ui-monospace", "monospace"],
       },
       colors: {
+        // Java From Zero (/java only): dark navy with cyan and coral accents
+        // (JAVA_COURSE_SPEC.md §6.10). Fixed values rather than CSS variables,
+        // so they also work inside dialogs and drawers rendered in portals.
+        jc: {
+          bg: "#0B1220",
+          surface: "#111A2E",
+          raised: "#16213A",
+          line: "#24314F",
+          fg: "#E6EDF7",
+          muted: "#9AA8BF",
+          cyan: "#22D3EE",
+          coral: "#FF7A6B",
+          ok: "#34D399",
+          bad: "#F87171",
+          warn: "#FBBF24",
+        },
         border: "hsl(var(--border))",
         input: "hsl(var(--input))",
         ring: "hsl(var(--ring))",

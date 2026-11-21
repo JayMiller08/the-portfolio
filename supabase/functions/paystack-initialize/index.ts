@@ -7,10 +7,10 @@
 
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2.89.0";
 import { corsHeaders, jsonResponse } from "../_shared/cors.ts";
+import { secretKey } from "../_shared/secretKey.ts";
 
 const PAYSTACK_SECRET_KEY = Deno.env.get("PAYSTACK_SECRET_KEY");
 const SUPABASE_URL = Deno.env.get("SUPABASE_URL")!;
-const SERVICE_ROLE_KEY = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
 // Trailing slashes are stripped so the callback URL cannot come out as
 // "https://example.com//checkout/success".
 const SITE_URL = (Deno.env.get("SITE_URL") ?? "http://localhost:8080").replace(/\/+$/, "");
@@ -50,7 +50,7 @@ Deno.serve(async (req) => {
     return jsonResponse({ error: "A valid email address is required" }, 400, origin);
   }
 
-  const supabase = createClient(SUPABASE_URL, SERVICE_ROLE_KEY);
+  const supabase = createClient(SUPABASE_URL, secretKey());
 
   // store_offers() only returns active products, and resolves launch vs regular
   // pricing from paid-order counts.

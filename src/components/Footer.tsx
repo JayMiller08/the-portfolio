@@ -10,6 +10,7 @@ export const Footer = () => {
     { label: "Developer work", to: "/dev" },
     { label: "Creator work", to: "/creator" },
     { label: "Resources", to: "/artifacts" },
+    { label: "Courses", to: "/java" },
   ];
 
   return (

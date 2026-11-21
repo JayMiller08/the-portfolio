@@ -18,6 +18,9 @@ const NAV_ITEMS: NavItem[] = [
   { label: "Developer", to: "/dev" },
   { label: "Creator", to: "/creator" },
   { label: "Resources", to: "/artifacts" },
+  // The Java From Zero course and any future ones live under their own paths;
+  // /java is the course's sales page.
+  { label: "Courses", to: "/java" },
 ];
 
 export const Header = () => {
