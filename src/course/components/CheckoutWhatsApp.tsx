@@ -3,14 +3,16 @@
 // refuses to start checkout without a number (jc-create-checkout). A number
 // given before is filled in, so a second attempt is one tap.
 
-import { createContext, useCallback, useContext, useId, useState, type FormEvent, type ReactNode } from "react";
+import { createContext, useCallback, useContext, useEffect, useId, useState, type FormEvent, type ReactNode } from "react";
 import { MessageCircle } from "lucide-react";
 import { useQueryClient } from "@tanstack/react-query";
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { normalizePhone } from "@/lib/whatsapp";
-import { COURSE_PRICE_LABEL } from "../config";
+import { COURSE_BASE, COURSE_PRICE_LABEL } from "../config";
 import { useProfile } from "../data/hooks";
 import { createCheckout } from "../lib/api";
+import { rememberCheckout, takePendingCheckout } from "../lib/checkoutReturn";
+import { CheckoutNotCompleted } from "./CheckoutNotCompleted";
 import { JcButton } from "./JcButton";
 
 const CheckoutContext = createContext<{ start: () => void }>({ start: () => {} });
@@ -22,11 +24,34 @@ const forInput = (e164: string | null | undefined) =>
 
 export function CheckoutProvider({ children }: { children: ReactNode }) {
   const [open, setOpen] = useState(false);
+  const [unfinished, setUnfinished] = useState<string | null>(null);
   const start = useCallback(() => setOpen(true), []);
+
+  // Back from Paystack by the browser's back button, without paying. A page
+  // loaded afresh is caught on mount; one restored from the back/forward cache
+  // (still showing "Opening checkout…") by pageshow. The callback page handles
+  // its own arrivals, including Paystack's "Cancel payment".
+  useEffect(() => {
+    const check = () => {
+      if (window.location.pathname.startsWith(`${COURSE_BASE}/checkout/`)) return;
+      const reference = takePendingCheckout();
+      if (reference) setUnfinished(reference);
+    };
+    check();
+    const onPageShow = (e: PageTransitionEvent) => {
+      if (!e.persisted) return;
+      setOpen(false);
+      check();
+    };
+    window.addEventListener("pageshow", onPageShow);
+    return () => window.removeEventListener("pageshow", onPageShow);
+  }, []);
+
   return (
     <CheckoutContext.Provider value={{ start }}>
       {children}
       {open && <CheckoutDialog onClose={() => setOpen(false)} />}
+      {unfinished && <CheckoutNotCompleted reference={unfinished} onDone={() => setUnfinished(null)} />}
     </CheckoutContext.Provider>
   );
 }
@@ -56,7 +81,10 @@ function CheckoutDialog({ onClose }: { onClose: () => void }) {
         onClose();
         return;
       }
-      if (result.authorization_url) window.location.assign(result.authorization_url);
+      if (result.authorization_url) {
+        if (result.reference) rememberCheckout(result.reference);
+        window.location.assign(result.authorization_url);
+      }
     } catch (err) {
       setError((err as Error).message);
       setBusy(false);

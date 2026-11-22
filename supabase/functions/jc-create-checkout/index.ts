@@ -126,7 +126,13 @@ Deno.serve(async (req) => {
       currency: COURSE_CURRENCY,
       reference,
       callback_url: `${base}/java/checkout/callback`,
-      metadata: { user_id: user.id, product: COURSE_PRODUCT },
+      // cancel_action: where Paystack's "Cancel payment" sends the buyer. The
+      // callback page shows the "order wasn't completed" popup for it.
+      metadata: {
+        user_id: user.id,
+        product: COURSE_PRODUCT,
+        cancel_action: `${base}/java/checkout/callback?reference=${reference}&cancelled=1`,
+      },
     }),
   });
   const body = await paystackRes.json().catch(() => null);

@@ -276,7 +276,7 @@ async function functionError(error: unknown, fallback: string): Promise<Error> {
  *  first time; pass it here (it's reused on later attempts). */
 export async function createCheckout(
   whatsapp?: { number: string; consent: boolean },
-): Promise<{ alreadyPaid?: boolean; authorization_url?: string }> {
+): Promise<{ alreadyPaid?: boolean; authorization_url?: string; reference?: string }> {
   const body = whatsapp ? { whatsapp: whatsapp.number, consent: whatsapp.consent } : {};
   const { data, error } = await supabase.functions.invoke("jc-create-checkout", { body });
   if (error) throw await functionError(error, "Could not start checkout. Please try again.");

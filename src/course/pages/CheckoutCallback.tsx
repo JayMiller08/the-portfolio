@@ -1,6 +1,8 @@
 // /java/checkout/callback (§6.2): Paystack sends the buyer back here with
 // ?reference=jfz_…. We ask the server to verify the payment (covers a slow
-// webhook), then poll access for about 30 seconds.
+// webhook), then poll access for about 30 seconds. Paystack's "Cancel payment"
+// also lands here, with &cancelled=1 (jc-create-checkout's cancel_action):
+// that gets the "order wasn't completed" popup instead.
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import { Link, useSearchParams } from "react-router-dom";
@@ -11,7 +13,9 @@ import { useCourseAuth } from "../auth/CourseAuth";
 import { COMMUNITY_URL, CONTACT_EMAIL, COURSE_TITLE } from "../config";
 import { useOutline } from "../data/hooks";
 import { fetchAccess, verifyPayment } from "../lib/api";
+import { forgetCheckout } from "../lib/checkoutReturn";
 import { firstPaidLesson, lessonPath, moduleLabel } from "../lib/course";
+import { CheckoutNotCompleted } from "../components/CheckoutNotCompleted";
 import { JcButton } from "../components/JcButton";
 import { useSignIn } from "../components/SignIn";
 import { Loading } from "../components/States";
@@ -26,6 +30,7 @@ export default function CheckoutCallback() {
   useDocumentMeta({ title: `Confirming payment | ${COURSE_TITLE}`, description: "Confirming your course payment." });
   const [params] = useSearchParams();
   const reference = params.get("reference") ?? params.get("trxref") ?? "";
+  const cancelled = params.get("cancelled") === "1";
   const { user, loading } = useCourseAuth();
   const { open } = useSignIn();
   const queryClient = useQueryClient();
@@ -65,11 +70,26 @@ export default function CheckoutCallback() {
     running.current = false;
   }, [reference, queryClient]);
 
+  // Back from Paystack either way, so the back-button check has nothing to do.
+  useEffect(() => forgetCheckout(), []);
+
   useEffect(() => {
-    if (!loading && user) confirm();
-  }, [loading, user, attempt, confirm]);
+    if (!cancelled && !loading && user) confirm();
+  }, [cancelled, loading, user, attempt, confirm]);
 
   if (loading) return <Loading />;
+
+  if (cancelled) {
+    return (
+      <>
+        <Panel>
+          <h1 className="text-2xl font-bold">Back from Paystack</h1>
+          <p className="mt-2 text-jc-muted">Checking your order…</p>
+        </Panel>
+        <CheckoutNotCompleted reference={reference} />
+      </>
+    );
+  }
 
   if (!user) {
     return (
