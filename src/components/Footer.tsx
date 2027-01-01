@@ -20,7 +20,7 @@ export const Footer = () => {
     { label: "YouTube", href: "https://www.youtube.com/@realjaycoding", icon: Youtube },
     { label: "GitHub", href: "https://github.com/JayMiller08", icon: Github },
     { label: "LinkedIn", href: "https://www.linkedin.com/in/kwandumusa-mthethwa/", icon: Linkedin },
-    { label: "Email", href: "mailto:jay@jaymthethwa.co.za", icon: Mail },
+    { label: "Email", href: "mailto:realjaycoding@gmail.com", icon: Mail },
   ];
 
   return (
@@ -57,10 +57,10 @@ export const Footer = () => {
               <h4 className="font-semibold mb-4">Connect</h4>
               <p className="text-sm text-muted-foreground mb-4">
                 <a
-                  href="mailto:jay@jaymthethwa.co.za"
+                  href="mailto:realjaycoding@gmail.com"
                   className="font-medium text-neutral-900 hover:underline"
                 >
-                  jay@jaymthethwa.co.za
+                  realjaycoding@gmail.com
                 </a>
               </p>
               <div className="flex flex-wrap gap-4">

@@ -1,4 +1,4 @@
-export const UGC_CONTACT_EMAIL = "jay@jaymthethwa.co.za";
+export const UGC_CONTACT_EMAIL = "realjaycoding@gmail.com";
 
 export const PAID_AD_USAGE_RATE = 0.3;
 export const RAW_FOOTAGE_FEE_USD = 100;

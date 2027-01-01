@@ -66,7 +66,7 @@ describe("UGC quote calculator", () => {
     expect(formatUsd(quote.totalUsd, quote.isMonthly)).toBe("$1,400/mo");
   });
 
-  it("builds a properly encoded mailto brief targeting jay@jaymthethwa.co.za", () => {
+  it("builds a properly encoded mailto brief targeting realjaycoding@gmail.com", () => {
     const quote = calculateUgcQuote({
       packageId: "pack3",
       paidAdUsage: true,
@@ -74,7 +74,8 @@ describe("UGC quote calculator", () => {
     });
 
     const href = buildUgcMailtoHref(quote, "https://example.ai");
-    expect(href.startsWith(`mailto:${UGC_CONTACT_EMAIL}?subject=`)).toBe(true);
+    expect(UGC_CONTACT_EMAIL).toBe("realjaycoding@gmail.com");
+    expect(href.startsWith("mailto:realjaycoding@gmail.com?subject=")).toBe(true);
     expect(decodeURIComponent(href)).toContain("3-Video Hook Pack ($880)");
     expect(decodeURIComponent(href)).toContain("https://example.ai");
   });

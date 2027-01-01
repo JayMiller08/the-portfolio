@@ -37,11 +37,11 @@ export const Contact = () => {
     const body = encodeURIComponent(
       `Name: ${formData.name}\nEmail: ${formData.email}\n\nMessage:\n${formData.message}`
     );
-    const mailtoLink = `mailto:jay@jaymthethwa.co.za?subject=${subject}&body=${body}`;
+    const mailtoLink = `mailto:realjaycoding@gmail.com?subject=${subject}&body=${body}`;
     window.location.href = mailtoLink;
     toast({
       title: "Opening email client",
-      description: "Your message to jay@jaymthethwa.co.za is ready to send!"
+      description: "Your message to realjaycoding@gmail.com is ready to send!"
     });
   };
   const handleChange = (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => {
@@ -91,10 +91,10 @@ export const Contact = () => {
                   <Mail className="h-10 w-10 text-neutral-700 mx-auto mb-4" />
                   <h3 className="font-bold mb-2 text-neutral-900">Email</h3>
                   <a
-                    href="mailto:jay@jaymthethwa.co.za"
+                    href="mailto:realjaycoding@gmail.com"
                     className="text-sm text-neutral-900 font-semibold hover:underline break-all"
                   >
-                    jay@jaymthethwa.co.za
+                    realjaycoding@gmail.com
                   </a>
                 </CardContent>
               </Card>
