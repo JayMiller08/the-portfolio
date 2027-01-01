@@ -15,7 +15,7 @@ const Dev = () => {
   useDocumentMeta({
     title: "Jay Mthethwa | AI Automation & Full-Stack Developer",
     description:
-      "South African full-stack and AI automation builder. TypeScript, React, Gemini API, Cloud Run, Firebase, and Supabase. Projects include WhatsApp AI Lead & Booking Assistant, 2027 R300k Net Command Center, and StudentOS.",
+      "South African full-stack and AI automation builder. TypeScript, React, Gemini API, Supabase, and Cloud Run. Projects include WhatsApp AI Lead & Booking Assistant, StudentOS, and Java From Zero.",
   });
   useHashScroll();
 

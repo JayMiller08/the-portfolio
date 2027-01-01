@@ -38,8 +38,8 @@ const TRACKS: TrackCard[] = [
       "Multi-tenant WhatsApp AI lead & booking assistants for SA SMEs plus production TypeScript, React, and cloud apps.",
     points: [
       "WhatsApp AI Lead & Booking Assistant",
-      "2027 R300k Command Center (Live Cloud Run)",
-      "StudentOS PWA & Java From Zero",
+      "StudentOS PWA (React, Supabase, Gemini)",
+      "Java From Zero Interactive Course",
     ],
     ctaLabel: "Explore Engineering",
   },

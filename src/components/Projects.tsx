@@ -15,19 +15,6 @@ export const Projects = () => {
       ],
     },
     {
-      title: "2027 R300k Net Command Center",
-      description:
-        "Solo builders and creators often confuse gross revenue with net profit and drift across side projects without outbound accountability. I built a cloud-synced financial and execution web app for my 2027 R300,000 net target using Vite, Express, Firebase Auth (Google Sign-In), Firestore Enterprise, and Google Cloud Run, combining live SARS 2026/27 individual tax math with weekly outbound guardrails and a dual-engine CRM.",
-      technologies: ["Vite", "Express", "Firebase Auth", "Firestore", "Google Cloud Run"],
-      liveUrl: "https://jay-2027-tracker-anpetq3yvq-nw.a.run.app",
-      features: [
-        "Real-time SARS 2026/27 tax bracket engine (gross to exact net take-home)",
-        "Weekly outbound scoreboard (50 UGC pitches, 15 SME audits, cross-posted videos)",
-        "Per-user Firestore Security Rules audited for strict owner isolation",
-        "Cross-device sync across phone and desktop with JSON backup export/import",
-      ],
-    },
-    {
       title: "StudentOS",
       description:
         "University students lose hours every week deciding what to work on next while assignments, deadlines, and habits stay scattered across disconnected apps. I built StudentOS as a mobile-first academic command center using React 19, TypeScript, Vite, Supabase (Postgres, Auth, and Edge Functions), and Google Gemini to score every task against urgency and weight and surface the single highest-priority action.",
