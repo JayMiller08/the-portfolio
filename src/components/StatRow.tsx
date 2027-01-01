@@ -30,6 +30,12 @@ interface StatRowProps {
  * for the two-track positioning, so it must not drift between them.
  */
 export const StatRow = ({ items, ariaLabel, footnote, className = "" }: StatRowProps) => {
+  // StatRow renders inside the half-width Hero column on desktop, so 4-item rows
+  // use a balanced 2x2 grid while 3-item rows use 3 columns on sm+ to prevent
+  // long values like "1.7M+" or "TypeScript" from clipping against card borders.
+  const gridCols =
+    items.length === 3 ? "grid-cols-2 sm:grid-cols-3" : "grid-cols-2";
+
   return (
     <div className={className}>
       <motion.ul
@@ -38,28 +44,30 @@ export const StatRow = ({ items, ariaLabel, footnote, className = "" }: StatRowP
         viewport={{ once: true }}
         transition={{ duration: 0.8, delay: 0.3 }}
         aria-label={ariaLabel}
-        className="grid grid-cols-2 gap-4 lg:grid-cols-4 items-stretch w-full list-none p-0 m-0"
+        className={`grid ${gridCols} gap-3.5 items-stretch w-full list-none p-0 m-0`}
       >
         {items.map((item) => {
           const Icon = item.icon;
           return (
             <li
               key={item.label}
-              className="bg-white border border-neutral-200/60 rounded-2xl p-5 shadow-[0_4px_20px_-4px_rgba(0,0,0,0.05)] hover:shadow-[0_8px_30px_-4px_rgba(0,0,0,0.08)] transition-all duration-300"
+              className="min-w-0 bg-white border border-neutral-200/60 rounded-2xl p-4 shadow-[0_4px_20px_-4px_rgba(0,0,0,0.05)] hover:shadow-[0_8px_30px_-4px_rgba(0,0,0,0.08)] transition-all duration-300"
             >
-              <div className="flex items-center gap-2 mb-2">
-                {Icon && <Icon aria-hidden="true" className="h-5 w-5 text-neutral-700 shrink-0" />}
+              <div className="flex items-center gap-2 mb-1.5 min-w-0">
+                {Icon && <Icon aria-hidden="true" className="h-4 w-4 text-neutral-700 shrink-0" />}
                 <p
                   className={
                     item.variant === "text"
-                      ? "text-lg md:text-xl font-black text-neutral-900 tracking-tight pt-1 break-words"
-                      : "text-3xl font-black text-neutral-900"
+                      ? "text-base sm:text-lg font-black text-neutral-900 tracking-tight leading-tight break-words min-w-0"
+                      : "text-2xl font-black text-neutral-900 tracking-tight leading-none tabular-nums"
                   }
                 >
                   {item.value}
                 </p>
               </div>
-              <p className="text-sm text-neutral-600 font-medium">{item.label}</p>
+              <p className="text-xs sm:text-sm text-neutral-600 font-medium leading-snug">
+                {item.label}
+              </p>
             </li>
           );
         })}

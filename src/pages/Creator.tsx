@@ -12,9 +12,9 @@ import { useHashScroll } from "@/hooks/useHashScroll";
  */
 const Creator = () => {
   useDocumentMeta({
-    title: "Jay Mthethwa | Social Media Content Creator",
+    title: "Jay Mthethwa | Developer-Led Tech & UGC Creator",
     description:
-      "Short-form tech education for South African students. 1.7M+ views across two TikTok accounts, on contract with Zaio Institute of Technology. Scripted, shot and edited end to end.",
+      "Developer-led short-form tech & UGC video creator. 1.7M+ organic tech views, completed 12-month contract with Zaio Institute of Technology (Nov 2025 – Oct 2026), and paid Chatbox AI campaign.",
   });
   useHashScroll();
 

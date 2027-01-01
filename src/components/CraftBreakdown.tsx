@@ -11,22 +11,22 @@ interface CraftStep {
  */
 const STEPS: CraftStep[] = [
   {
-    title: "Script",
+    title: "Hook & Angle",
     detail:
-      "I write every video. The hook has to land in under two seconds or nothing after it matters.",
+      "Every video follows a 4-beat retention loop (Stakes → Big Question → Head Fake → Rehook) built to stop technical buyers in under 2 seconds.",
   },
-  { title: "Shoot", detail: "Self-shot, self-directed, self-lit. No crew." },
+  { title: "Shoot & Capture", detail: "Self-shot talking head paired with crisp 60fps UI/terminal screen walkthroughs." },
   {
     title: "Edit",
-    detail: "CapCut Desktop. Cuts, captions, motion graphics, sound design, pacing.",
+    detail: "CapCut Desktop and Remotion. Tight cuts, motion callouts, clean captions, and pacing.",
   },
   {
-    title: "Publish",
-    detail: "TikTok, Instagram Reels and YouTube Shorts, reformatted per platform.",
+    title: "Cross-Post / Deliver",
+    detail: "Watermark-free 9:16 exports formatted for TikTok, Instagram Reels, YouTube Shorts, or paid Meta/TikTok ad managers.",
   },
   {
-    title: "Analyse",
-    detail: "Retention curves and drop-off points feed straight into the next script.",
+    title: "Iterate",
+    detail: "Thumb-stop rate and drop-off curves feed straight into fresh 3-second hook variations.",
   },
 ];
 
@@ -34,7 +34,7 @@ export const CraftBreakdown = () => {
   return (
     <div>
       <h3 className="text-2xl font-bold text-neutral-900 tracking-tight mb-6">
-        How a video actually gets made
+        How every video gets engineered
       </h3>
 
       <ol className="grid gap-4 sm:grid-cols-2 lg:grid-cols-5 list-none p-0 m-0">
