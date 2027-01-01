@@ -13,9 +13,9 @@ import { useHashScroll } from "@/hooks/useHashScroll";
  */
 const Dev = () => {
   useDocumentMeta({
-    title: "Jay Mthethwa | Junior Web Developer",
+    title: "Jay Mthethwa | AI Automation & Full-Stack Developer",
     description:
-      "Junior web developer and third-year Computer Science student at Tshwane University of Technology. React, TypeScript, Supabase and Java. Projects include StudentOS and AmanziGuard.",
+      "South African full-stack and AI automation builder. TypeScript, React, Gemini API, Cloud Run, Firebase, and Supabase. Projects include WhatsApp AI Lead & Booking Assistant, 2027 R300k Net Command Center, and StudentOS.",
   });
   useHashScroll();
 

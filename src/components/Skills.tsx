@@ -21,39 +21,44 @@ interface SkillCategory {
 export const Skills = () => {
   const skillCategories: SkillCategory[] = [
     {
-      title: "Languages",
+      title: "Languages & Data",
       skills: [
+        { name: "TypeScript", level: "Strong" },
         { name: "Java", level: "Strong" },
-        { name: "TypeScript", level: "Working" },
-        { name: "JavaScript", level: "Working" },
-        { name: "HTML/CSS", level: "Working" },
-        { name: "SQL", level: "Building with" },
+        { name: "JavaScript", level: "Strong" },
+        { name: "SQL / PostgreSQL", level: "Working" },
+        { name: "HTML / CSS", level: "Strong" },
       ],
     },
     {
-      title: "Frameworks & Libraries",
+      title: "Full-Stack & AI Systems",
       skills: [
-        { name: "React", level: "Working" },
-        { name: "Tailwind CSS", level: "Working" },
-        { name: "Node.js", level: "Building with" },
+        { name: "React & Vite", level: "Strong" },
+        { name: "Node.js & Express", level: "Working" },
+        { name: "Google Gemini API", level: "Working" },
+        { name: "Supabase & Firestore", level: "Working" },
+        { name: "Tailwind CSS", level: "Strong" },
+        { name: "Meta WhatsApp Cloud API", level: "Building with" },
       ],
     },
     {
-      title: "Tools & Technologies",
+      title: "Cloud, Auth & Testing",
       skills: [
-        { name: "Git/GitHub", level: "Strong" },
-        { name: "VS Code", level: "Strong" },
-        { name: "IntelliJ IDEA", level: "Strong" },
-        { name: "Docker", level: "Exploring" },
+        { name: "Git & GitHub", level: "Strong" },
+        { name: "Vercel & Cloud Run", level: "Working" },
+        { name: "Firebase Auth & Rules", level: "Working" },
+        { name: "Vitest & Supertest", level: "Working" },
+        { name: "Linux & Docker", level: "Building with" },
       ],
     },
     {
-      title: "Core Competencies",
+      title: "Creator & UGC Production",
       skills: [
-        { name: "Object-Oriented Programming", level: "Strong" },
-        { name: "Data Structures & Algorithms", level: "Working" },
-        { name: "Problem Solving", level: "Strong" },
-        { name: "Technical Teaching", level: "Strong" },
+        { name: "4-Beat Hook Scripting", level: "Strong" },
+        { name: "CapCut Desktop", level: "Strong" },
+        { name: "Remotion Video Code", level: "Working" },
+        { name: "SaaS Product Demos", level: "Strong" },
+        { name: "Paid Social Variations", level: "Working" },
       ],
     },
   ];
@@ -84,10 +89,10 @@ export const Skills = () => {
             transition={{ duration: 0.6 }}
           >
             <h2 className="text-4xl md:text-5xl font-black mb-4 text-center text-neutral-950 tracking-tight">
-              Skills & Expertise
+              Stack &amp; Capabilities
             </h2>
             <p className="text-center text-neutral-500 mb-12 text-lg font-medium">
-              Constantly learning and growing my technical skillset
+              The engineering, AI automation, and video production tools I ship with daily.
             </p>
           </motion.div>
 
@@ -132,16 +137,16 @@ export const Skills = () => {
           >
             <Card className="bg-white border border-neutral-200 rounded-2xl p-6 shadow-[0_4px_24px_rgba(0,0,0,0.04)]">
               <CardContent className="p-8">
-                <h3 className="text-2xl font-black mb-2 text-neutral-900 tracking-tight">Currently deepening</h3>
+                <h3 className="text-2xl font-black mb-2 text-neutral-900 tracking-tight">2027 Engineering Focus</h3>
                 <p className="text-neutral-500 mb-6 font-medium max-w-2xl mx-auto">
-                  Following a 4-week JavaScript intensive program, deepening React knowledge, 
-                  and building practical projects for my freelance web development journey.
+                  Shipping productized WhatsApp AI lead-handling systems for South African service
+                  businesses and building developer-grade video pipelines for AI and SaaS brands.
                 </p>
                 <div className="flex flex-wrap gap-2 justify-center">
-                  <Badge variant="secondary" className="text-xs bg-neutral-100 text-neutral-800 border-neutral-250/60 font-semibold">Advanced React Patterns</Badge>
-                  <Badge variant="secondary" className="text-xs bg-neutral-100 text-neutral-800 border-neutral-250/60 font-semibold">REST APIs</Badge>
-                  <Badge variant="secondary" className="text-xs bg-neutral-100 text-neutral-800 border-neutral-250/60 font-semibold">Responsive Design</Badge>
-                  <Badge variant="secondary" className="text-xs bg-neutral-100 text-neutral-800 border-neutral-250/60 font-semibold">Testing</Badge>
+                  <Badge variant="secondary" className="text-xs bg-neutral-100 text-neutral-800 border-neutral-250/60 font-semibold">Multi-Tenant AI Workflows</Badge>
+                  <Badge variant="secondary" className="text-xs bg-neutral-100 text-neutral-800 border-neutral-250/60 font-semibold">POPIA-Compliant Webhooks</Badge>
+                  <Badge variant="secondary" className="text-xs bg-neutral-100 text-neutral-800 border-neutral-250/60 font-semibold">Cloud Run &amp; Firestore</Badge>
+                  <Badge variant="secondary" className="text-xs bg-neutral-100 text-neutral-800 border-neutral-250/60 font-semibold">Programmatic Video (Remotion)</Badge>
                 </div>
               </CardContent>
             </Card>

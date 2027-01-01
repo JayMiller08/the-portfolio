@@ -10,6 +10,7 @@ import { FEATURES } from "@/lib/featureFlags";
 import Index from "./pages/Index";
 import Dev from "./pages/Dev";
 import Creator from "./pages/Creator";
+import Ugc from "./pages/Ugc";
 import Design from "./pages/Design";
 import Artifacts from "./pages/Artifacts";
 import Admin from "./pages/Admin";
@@ -34,6 +35,7 @@ const App = () => (
               <Route path="/" element={<Index />} />
               <Route path="/dev" element={<Dev />} />
               <Route path="/creator" element={<Creator />} />
+              <Route path="/ugc" element={<Ugc />} />
               {/* Unlinked and off by default until there is real work to show. */}
               {FEATURES.design && <Route path="/design" element={<Design />} />}
               <Route path="/artifacts" element={<Artifacts />} />

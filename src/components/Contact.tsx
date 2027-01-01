@@ -31,11 +31,17 @@ export const Contact = () => {
     }
 
     // For now, create a mailto link as fallback
-    const mailtoLink = `mailto:realjaycoding@gmail.com?subject=Portfolio Contact: ${formData.interest}&body=Name: ${formData.name}%0AEmail: ${formData.email}%0A%0AMessage:%0A${formData.message}`;
+    const subject = encodeURIComponent(
+      `Portfolio Inquiry: ${formData.interest.trim() || "General"}`
+    );
+    const body = encodeURIComponent(
+      `Name: ${formData.name}\nEmail: ${formData.email}\n\nMessage:\n${formData.message}`
+    );
+    const mailtoLink = `mailto:jay@jaymthethwa.co.za?subject=${subject}&body=${body}`;
     window.location.href = mailtoLink;
     toast({
       title: "Opening email client",
-      description: "Your message is ready to send!"
+      description: "Your message to jay@jaymthethwa.co.za is ready to send!"
     });
   };
   const handleChange = (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => {
@@ -59,10 +65,11 @@ export const Contact = () => {
           duration: 0.6
         }}>
             <h2 className="text-4xl md:text-5xl font-black mb-4 text-center text-neutral-950 tracking-tight">
-              Let's Connect
+              Let's Work Together
             </h2>
-            <p className="text-center text-neutral-500 mb-12 text-lg font-medium">
-              Open to internships, freelance projects, and collaboration opportunities
+            <p className="text-center text-neutral-600 mb-12 text-lg font-medium max-w-2xl mx-auto">
+              Available for AI &amp; SaaS UGC retainers, South African WhatsApp AI automation
+              setups, and select full-stack product builds.
             </p>
           </motion.div>
 
@@ -83,7 +90,12 @@ export const Contact = () => {
                 <CardContent className="pt-6">
                   <Mail className="h-10 w-10 text-neutral-700 mx-auto mb-4" />
                   <h3 className="font-bold mb-2 text-neutral-900">Email</h3>
-                  <p className="text-sm text-neutral-500 font-medium">realjaycoding@gmail.com</p>
+                  <a
+                    href="mailto:jay@jaymthethwa.co.za"
+                    className="text-sm text-neutral-900 font-semibold hover:underline break-all"
+                  >
+                    jay@jaymthethwa.co.za
+                  </a>
                 </CardContent>
               </Card>
             </motion.div>
@@ -149,9 +161,9 @@ export const Contact = () => {
         }}>
             <Card className="bg-white border border-neutral-200/60 rounded-2xl shadow-[0_8px_30px_-4px_rgba(0,0,0,0.05)]">
               <CardHeader>
-                <CardTitle className="text-2xl font-bold text-neutral-900">Send a Message</CardTitle>
+                <CardTitle className="text-2xl font-bold text-neutral-900">Send a Brief</CardTitle>
                 <CardDescription>
-                  Interested in working together? Fill out the form below!
+                  Share your product URL, campaign timeline, or automation scope and I'll reply within 24 hours.
                 </CardDescription>
               </CardHeader>
               <CardContent>
@@ -167,7 +179,7 @@ export const Contact = () => {
                       <label htmlFor="email" className="text-sm font-medium">
                         Email *
                       </label>
-                      <Input id="email" name="email" type="email" placeholder="your.email@example.com" value={formData.email} onChange={handleChange} required />
+                      <Input id="email" name="email" type="email" placeholder="you@company.com" value={formData.email} onChange={handleChange} required />
                     </div>
                   </div>
 
@@ -175,14 +187,14 @@ export const Contact = () => {
                     <label htmlFor="interest" className="text-sm font-medium">
                       I'm interested in
                     </label>
-                    <Input id="interest" name="interest" placeholder="e.g., Internship, Freelance Project, Collaboration" value={formData.interest} onChange={handleChange} />
+                    <Input id="interest" name="interest" placeholder="e.g., AI/SaaS UGC Pack, WhatsApp AI Assistant, Full-Stack Build" value={formData.interest} onChange={handleChange} />
                   </div>
 
                   <div className="space-y-2">
                     <label htmlFor="message" className="text-sm font-medium">
                       Message *
                     </label>
-                    <Textarea id="message" name="message" placeholder="Tell me about your project or opportunity..." rows={6} value={formData.message} onChange={handleChange} required />
+                    <Textarea id="message" name="message" placeholder="Tell me about your product, target audience, or workflow..." rows={6} value={formData.message} onChange={handleChange} required />
                   </div>
 
                   <Button type="submit" variant="hero" size="lg" className="w-full">
