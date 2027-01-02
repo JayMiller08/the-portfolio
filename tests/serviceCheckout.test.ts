@@ -55,6 +55,17 @@ describe("Service checkout catalog & validators", () => {
     expect(mapUgcPackageToCheckoutSlug("scale")).toBe("ugc-scale-retainer");
   });
 
+  it("keeps UGC retainer ZAR prices aligned with Option A ($1,100/mo Growth, $1,800/mo 6-video Scale)", () => {
+    const growth = SERVICE_PACKAGES.find((item) => item.slug === "ugc-growth-retainer")!;
+    const scale = SERVICE_PACKAGES.find((item) => item.slug === "ugc-scale-retainer")!;
+
+    expect(growth.defaultPriceCents).toBe(1980000);
+    expect(growth.usdReference).toBe("≈ $1,100/mo USD");
+    expect(scale.defaultPriceCents).toBe(3240000);
+    expect(scale.usdReference).toBe("≈ $1,800/mo USD");
+    expect(scale.deliverables[0]).toContain("6x vertical UGC videos");
+  });
+
   it("validates checkout form fields strictly", () => {
     const invalid = validateCheckoutForm({
       customerName: "J",
