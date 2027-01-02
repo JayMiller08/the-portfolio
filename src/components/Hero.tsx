@@ -152,8 +152,10 @@ export const Hero = ({ variant = "landing" }: { variant?: HeroVariant }) => {
                           GitHub
                         </a>
                       </Button>
-                      <Button variant="outline" size="lg" onClick={() => scrollTo("contact")}>
-                        Book AI Build
+                      <Button variant="outline" size="lg" asChild>
+                        <Link to="/pay?track=automation">
+                          Book WhatsApp AI Pilot
+                        </Link>
                       </Button>
                     </>
                   )}

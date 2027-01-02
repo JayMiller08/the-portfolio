@@ -180,3 +180,32 @@ Everything defaults to **ZAR**. To sell in another currency, change the
 `currency` column on `products` — the Edge Function passes it through to
 Paystack, and the storefront formats whatever it is told. Your Paystack account
 must be enabled for that currency.
+
+## Client service checkout (`/pay`)
+
+The `/pay` route lets UGC and WhatsApp AI clients pay booking deposits,
+once-off packages, or monthly retainers securely via the same Paystack
+Edge Functions (ZAR, server-locked prices from `products` via `store_offers()`).
+
+After pulling migration `20270102082904_add_client_service_checkout.sql`, apply
+it and redeploy the three updated Paystack functions:
+
+```bash
+npx supabase db push
+npx supabase functions deploy paystack-initialize
+npx supabase functions deploy paystack-verify
+npx supabase functions deploy paystack-webhook --no-verify-jwt
+```
+
+Direct pre-selected client payment links you can paste into emails or WhatsApp:
+
+- `/pay?package=ugc-single-test` — UGC Single Ad Test (R4,500)
+- `/pay?package=ugc-pack-3-deposit` — UGC 3-Video Hook Pack 50% Deposit (R5,400)
+- `/pay?package=ugc-pack-3-full` — UGC 3-Video Hook Pack Full Payment (R10,800)
+- `/pay?package=ugc-growth-retainer` — UGC Growth Retainer (R14,400/mo)
+- `/pay?package=ugc-scale-retainer` — UGC Scale Retainer (R25,200/mo)
+- `/pay?package=wa-ai-pilot-deposit` — WhatsApp AI Pilot 50% Deposit (R4,500)
+- `/pay?package=wa-ai-pilot-full` — WhatsApp AI Pilot Full Setup (R9,000)
+- `/pay?package=wa-ai-standard-deposit` — WhatsApp AI Standard 50% Deposit (R7,500)
+- `/pay?package=wa-ai-retainer` — WhatsApp AI Monthly Retainer (R2,000/mo)
+
