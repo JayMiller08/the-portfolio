@@ -1,4 +1,4 @@
-import { Github, Mail, Heart, Linkedin } from "lucide-react";
+import { Github, Mail, Heart, Linkedin, Instagram, Youtube, Video } from "lucide-react";
 import { Link } from "react-router-dom";
 
 export const Footer = () => {
@@ -7,10 +7,21 @@ export const Footer = () => {
   // Sections live on different routes now, so these are route links rather
   // than bare anchors that would only resolve on the landing page.
   const quickLinks = [
-    { label: "Developer work", to: "/dev" },
-    { label: "Creator work", to: "/creator" },
+    { label: "UGC for AI & SaaS Brands", to: "/ugc" },
+    { label: "AI & Developer Work", to: "/dev" },
+    { label: "Creator Track Record", to: "/creator" },
+    { label: "Client Checkout (Paystack)", to: "/pay" },
     { label: "Resources", to: "/artifacts" },
-    { label: "Courses", to: "/java" },
+    { label: "Java Course", to: "/java" },
+  ];
+
+  const socials = [
+    { label: "TikTok", href: "https://www.tiktok.com/@realjaycoding", icon: Video },
+    { label: "Instagram", href: "https://www.instagram.com/thereeljaymiller", icon: Instagram },
+    { label: "YouTube", href: "https://www.youtube.com/@realjaycoding", icon: Youtube },
+    { label: "GitHub", href: "https://github.com/JayMiller08", icon: Github },
+    { label: "LinkedIn", href: "https://www.linkedin.com/in/kwandumusa-mthethwa/", icon: Linkedin },
+    { label: "Email", href: "mailto:realjaycoding@gmail.com", icon: Mail },
   ];
 
   return (
@@ -20,9 +31,10 @@ export const Footer = () => {
           <div className="grid md:grid-cols-3 gap-8 mb-8">
             <div>
               <h3 className="font-bold text-xl mb-4 text-neutral-900">Jay Mthethwa</h3>
-              <p className="text-muted-foreground text-sm">
-                Building, learning, and teaching. Empowering the next generation of South
-                African developers.
+              <p className="text-muted-foreground text-sm leading-relaxed">
+                AI automation builder and developer-led tech UGC creator based in South Africa.
+                Shipping practical AI systems for local businesses and high-converting short-form
+                video for global SaaS brands.
               </p>
             </div>
 
@@ -44,32 +56,31 @@ export const Footer = () => {
 
             <div>
               <h4 className="font-semibold mb-4">Connect</h4>
-              <div className="flex gap-4">
-                <a
-                  href="https://github.com/JayMiller08"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="text-muted-foreground hover:text-foreground transition-colors rounded-md focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-neutral-900 focus-visible:ring-offset-2"
-                  aria-label="GitHub"
-                >
-                  <Github aria-hidden="true" className="h-5 w-5" />
-                </a>
-                <a
-                  href="https://www.linkedin.com/in/kwandumusa-mthethwa/"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="text-muted-foreground hover:text-foreground transition-colors rounded-md focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-neutral-900 focus-visible:ring-offset-2"
-                  aria-label="LinkedIn"
-                >
-                  <Linkedin aria-hidden="true" className="h-5 w-5" />
-                </a>
+              <p className="text-sm text-muted-foreground mb-4">
                 <a
                   href="mailto:realjaycoding@gmail.com"
-                  className="text-muted-foreground hover:text-foreground transition-colors rounded-md focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-neutral-900 focus-visible:ring-offset-2"
-                  aria-label="Email"
+                  className="font-medium text-neutral-900 hover:underline"
                 >
-                  <Mail aria-hidden="true" className="h-5 w-5" />
+                  realjaycoding@gmail.com
                 </a>
+              </p>
+              <div className="flex flex-wrap gap-4">
+                {socials.map(({ label, href, icon: Icon }) => {
+                  const isExternal = href.startsWith("http");
+                  return (
+                    <a
+                      key={label}
+                      href={href}
+                      target={isExternal ? "_blank" : undefined}
+                      rel={isExternal ? "noopener noreferrer" : undefined}
+                      className="text-muted-foreground hover:text-foreground transition-colors rounded-md focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-neutral-900 focus-visible:ring-offset-2"
+                      aria-label={label}
+                      title={label}
+                    >
+                      <Icon aria-hidden="true" className="h-5 w-5" />
+                    </a>
+                  );
+                })}
               </div>
             </div>
           </div>

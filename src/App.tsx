@@ -3,13 +3,15 @@ import { Toaster } from "@/components/ui/toaster";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { Analytics } from "@vercel/analytics/react";
-import { BrowserRouter, Routes, Route } from "react-router-dom";
+import { BrowserRouter, Routes, Route, Navigate } from "react-router-dom";
 import { MotionConfig } from "framer-motion";
 import { ThemeProvider } from "@/components/ThemeProvider";
 import { FEATURES } from "@/lib/featureFlags";
 import Index from "./pages/Index";
 import Dev from "./pages/Dev";
 import Creator from "./pages/Creator";
+import Ugc from "./pages/Ugc";
+import Pay from "./pages/Pay";
 import Design from "./pages/Design";
 import Artifacts from "./pages/Artifacts";
 import Admin from "./pages/Admin";
@@ -34,6 +36,9 @@ const App = () => (
               <Route path="/" element={<Index />} />
               <Route path="/dev" element={<Dev />} />
               <Route path="/creator" element={<Creator />} />
+              <Route path="/ugc" element={<Ugc />} />
+              <Route path="/pay" element={<Pay />} />
+              <Route path="/checkout" element={<Navigate to="/pay" replace />} />
               {/* Unlinked and off by default until there is real work to show. */}
               {FEATURES.design && <Route path="/design" element={<Design />} />}
               <Route path="/artifacts" element={<Artifacts />} />

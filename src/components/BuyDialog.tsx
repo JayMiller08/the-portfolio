@@ -8,7 +8,7 @@ interface BuyDialogProps {
   title: string;
   priceCents: number;
   currency: string;
-  delivery: "download" | "access";
+  delivery: "download" | "access" | "service";
   children: React.ReactNode;
 }
 

@@ -1,47 +1,27 @@
-import { Eye, Users, Clapperboard, Briefcase } from "lucide-react";
+import { Eye, Users, Briefcase, Clock } from "lucide-react";
 import { StatRow } from "./StatRow";
 
-/** Start of the Zaio contract, per the contract itself. */
-const ZAIO_START = new Date(2025, 10, 1); // November 2025
-
 /**
- * Months on contract, counted inclusively from the start month.
+ * Content reach & commercial proof. Rendered through the same StatRow as the
+ * GitHub figures so both sides carry equal weight.
  *
- * Derived rather than written down so the figure cannot go stale on a page
- * that is sent to recruiters months after it was last edited.
- */
-const monthsOnContract = (now: Date = new Date()) => {
-  const elapsed =
-    (now.getFullYear() - ZAIO_START.getFullYear()) * 12 +
-    (now.getMonth() - ZAIO_START.getMonth());
-  return Math.max(1, elapsed + 1);
-};
-
-/**
- * Content reach. Rendered through the same StatRow as the GitHub figures so
- * the two carry equal weight.
- *
- * These numbers are self-reported. No verification badge or third-party
- * attribution is implied anywhere in this component.
+ * Zaio contract ran November 2025 – October 2026 (12 months), fixed rather than
+ * incrementing past the actual contract end date.
  */
 export const ReachStats = ({ className = "" }: { className?: string }) => {
   const items = [
-    { icon: Eye, value: "1.7M+", label: "Views across both accounts, rolling 12 months" },
-    { icon: Users, value: "15K+", label: "Combined followers" },
-    { icon: Clapperboard, value: "2", label: "Accounts written, shot, edited and managed" },
-    {
-      icon: Briefcase,
-      value: `${monthsOnContract()} mos`,
-      label: "On contract with Zaio Institute of Technology",
-    },
+    { icon: Eye, value: "1.7M+", label: "Organic tech views (rolling 12 months)" },
+    { icon: Users, value: "17K+", label: "Combined TikTok & social reach" },
+    { icon: Briefcase, value: "12 mos", label: "Commercial tech creator contract (Zaio)" },
+    { icon: Clock, value: "72 hrs", label: "Turnaround for AI & SaaS UGC ad tests" },
   ];
 
   return (
     <StatRow
       items={items}
-      ariaLabel="Content reach"
+      ariaLabel="Content reach and commercial proof"
       className={className}
-      footnote="Figures are self-reported across both accounts over a rolling 12-month window."
+      footnote="Self-reported across managed tech channels over a rolling 12-month window."
     />
   );
 };

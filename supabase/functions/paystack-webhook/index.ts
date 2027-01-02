@@ -1,8 +1,9 @@
 // Paystack webhook receiver — the authoritative record of a completed payment.
 //
-// This is what actually marks an order paid and emails the download. The
-// browser-facing verify function only reads state; it never grants it, because
-// a customer who closes the tab must still get what they paid for.
+// This is what actually marks an order paid and emails the download or booking
+// confirmation. The browser-facing verify function can catch a slow webhook,
+// while the webhook ensures a customer who closes the tab mid-payment still
+// gets what they paid for.
 //
 // Paystack allows a single webhook URL per mode, so this one function serves
 // every product on the account:
@@ -25,6 +26,23 @@ const MAILERLITE_GROUP_ID = Deno.env.get("MAILERLITE_GROUP_ID");
 
 // How long the emailed download link stays valid.
 const EMAIL_LINK_TTL_SECONDS = 60 * 60 * 24 * 7; // 7 days
+
+function escapeHtml(input: string): string {
+  return input
+    .replaceAll("&", "&amp;")
+    .replaceAll("<", "&lt;")
+    .replaceAll(">", "&gt;")
+    .replaceAll('"', "&quot;")
+    .replaceAll("'", "&#39;");
+}
+
+function formatMinorUnits(cents: number, currency: string): string {
+  const amount = (cents / 100).toLocaleString("en-US", {
+    minimumFractionDigits: 2,
+    maximumFractionDigits: 2,
+  });
+  return currency.toUpperCase() === "ZAR" ? `R${amount}` : `${currency.toUpperCase()} ${amount}`;
+}
 
 /**
  * Optional (§6.2): add a course buyer to a MailerLite group. Any failure is
@@ -105,30 +123,55 @@ async function fulfilCoursePurchase(
 async function sendDeliveryEmail(
   to: string,
   productTitle: string,
-  url: string,
-  kind: "download" | "access",
+  kind: "download" | "access" | "service",
+  opts: {
+    url?: string;
+    reference?: string;
+    amountText?: string;
+  },
 ): Promise<boolean> {
   if (!RESEND_API_KEY || !FROM_EMAIL) {
     console.warn("Email not configured (RESEND_API_KEY / STORE_FROM_EMAIL missing); skipping send");
     return false;
   }
 
-  const body =
-    kind === "access"
-      ? `
-        <p>Thanks for your purchase!</p>
-        <p><strong>${productTitle}</strong> is ready:</p>
-        <p><a href="${url}">Open ${productTitle}</a></p>
-        <p>Bookmark that link. Reply to this email if you have any trouble.</p>
-        <p>— Jay Mthethwa</p>
-      `
-      : `
-        <p>Thanks for your purchase!</p>
-        <p><strong>${productTitle}</strong> is ready to download:</p>
-        <p><a href="${url}">Download your file</a></p>
-        <p>This link is valid for 7 days. Reply to this email if you have any trouble.</p>
-        <p>— Jay Mthethwa</p>
-      `;
+  const safeTitle = escapeHtml(productTitle);
+  const safeRef = opts.reference ? escapeHtml(opts.reference) : "";
+  const safeAmount = opts.amountText ? escapeHtml(opts.amountText) : "";
+
+  let subject: string;
+  let body: string;
+
+  if (kind === "service") {
+    subject = `Payment confirmed: ${productTitle}`;
+    body = `
+      <p>Thanks for your payment!</p>
+      <p>Your booking for <strong>${safeTitle}</strong> (${safeAmount}) is confirmed.</p>
+      ${safeRef ? `<p><strong>Paystack Reference:</strong> <code>${safeRef}</code></p>` : ""}
+      <p><strong>Next step:</strong> Reply to <a href="mailto:realjaycoding@gmail.com">realjaycoding@gmail.com</a> with your brief, product access, or preferred kickoff slot and I will respond within 24 hours.</p>
+      <p>— Jay Mthethwa</p>
+    `;
+  } else if (kind === "access" && opts.url) {
+    subject = `Your access: ${productTitle}`;
+    body = `
+      <p>Thanks for your purchase!</p>
+      <p><strong>${safeTitle}</strong> is ready:</p>
+      <p><a href="${escapeHtml(opts.url)}">Open ${safeTitle}</a></p>
+      <p>Bookmark that link. Reply to this email if you have any trouble.</p>
+      <p>— Jay Mthethwa</p>
+    `;
+  } else if (opts.url) {
+    subject = `Your download: ${productTitle}`;
+    body = `
+      <p>Thanks for your purchase!</p>
+      <p><strong>${safeTitle}</strong> is ready to download:</p>
+      <p><a href="${escapeHtml(opts.url)}">Download your file</a></p>
+      <p>This link is valid for 7 days. Reply to this email if you have any trouble.</p>
+      <p>— Jay Mthethwa</p>
+    `;
+  } else {
+    return false;
+  }
 
   const res = await fetch("https://api.resend.com/emails", {
     method: "POST",
@@ -139,7 +182,7 @@ async function sendDeliveryEmail(
     body: JSON.stringify({
       from: FROM_EMAIL,
       to,
-      subject: kind === "access" ? `Your access: ${productTitle}` : `Your download: ${productTitle}`,
+      subject,
       html: body,
     }),
   });
@@ -185,6 +228,7 @@ Deno.serve(async (req) => {
   const data = event.data ?? {};
   const reference = typeof data.reference === "string" ? data.reference : "";
   const paidAmount = typeof data.amount === "number" ? data.amount : -1;
+  const paidCurrency = typeof data.currency === "string" ? data.currency.toUpperCase() : "";
 
   if (!reference) {
     return new Response("Missing reference", { status: 400 });
@@ -198,7 +242,9 @@ Deno.serve(async (req) => {
 
   const { data: order, error: orderError } = await supabase
     .from("orders")
-    .select("id, email, status, amount_cents, product_id, products(title, storage_path, access_url)")
+    .select(
+      "id, email, status, amount_cents, currency, product_id, products(title, storage_path, access_url, delivery_kind)",
+    )
     .eq("reference", reference)
     .maybeSingle();
 
@@ -218,11 +264,14 @@ Deno.serve(async (req) => {
     return new Response("Already processed", { status: 200 });
   }
 
-  // Confirm they paid what we asked for. A mismatch is flagged rather than
-  // fulfilled, so an underpayment never hands over the file automatically.
-  if (paidAmount !== order.amount_cents) {
+  // Confirm they paid the exact amount and currency we asked for. A mismatch is
+  // flagged rather than fulfilled, so an underpayment never hands over delivery.
+  if (
+    paidAmount !== order.amount_cents ||
+    (paidCurrency && paidCurrency !== order.currency.toUpperCase())
+  ) {
     console.error(
-      `Amount mismatch on ${reference}: expected ${order.amount_cents}, got ${paidAmount}`,
+      `Amount or currency mismatch on ${reference}: expected ${order.amount_cents} ${order.currency}, got ${paidAmount} ${paidCurrency}`,
     );
     await supabase
       .from("orders")
@@ -235,6 +284,7 @@ Deno.serve(async (req) => {
     title: string;
     storage_path: string | null;
     access_url: string | null;
+    delivery_kind?: "download" | "access" | "service" | null;
   } | null;
 
   await supabase
@@ -246,13 +296,15 @@ Deno.serve(async (req) => {
     })
     .eq("id", order.id);
 
-  let deliveryUrl: string | null = null;
-  let kind: "download" | "access" = "download";
+  const kind: "download" | "access" | "service" =
+    product?.delivery_kind ??
+    (product?.access_url ? "access" : product?.storage_path ? "download" : "service");
 
-  if (product?.access_url) {
+  let deliveryUrl: string | undefined;
+
+  if (kind === "access" && product?.access_url) {
     deliveryUrl = product.access_url;
-    kind = "access";
-  } else if (product?.storage_path) {
+  } else if (kind === "download" && product?.storage_path) {
     const { data: signed, error: signError } = await supabase.storage
       .from("product-files")
       .createSignedUrl(product.storage_path, EMAIL_LINK_TTL_SECONDS);
@@ -266,8 +318,12 @@ Deno.serve(async (req) => {
     }
   }
 
-  if (product && deliveryUrl) {
-    const sent = await sendDeliveryEmail(order.email, product.title, deliveryUrl, kind);
+  if (product && (kind === "service" || deliveryUrl)) {
+    const sent = await sendDeliveryEmail(order.email, product.title, kind, {
+      url: deliveryUrl,
+      reference,
+      amountText: formatMinorUnits(order.amount_cents, order.currency),
+    });
     if (sent) {
       await supabase
         .from("orders")

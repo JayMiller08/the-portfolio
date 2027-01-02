@@ -3,18 +3,41 @@ import { ProjectCard } from "./ProjectCard";
 export const Projects = () => {
   const featuredProjects = [
     {
+      title: "WhatsApp AI Lead & Booking Assistant",
+      description:
+        "South African service SMEs lose high-value leads whenever WhatsApp enquiries go unanswered after 17:00 or on weekends. I built a multi-tenant WhatsApp AI receptionist for local clinics, solar installers, and property agencies using TypeScript, Node.js, Supabase Postgres (RLS), Google Gemini Interactions API, Meta WhatsApp Cloud API, and Cal.com so businesses qualify leads, quote approved ZAR ranges, and confirm SAST bookings 24/7.",
+      technologies: ["TypeScript", "Node.js", "Gemini API", "Supabase RLS", "WhatsApp Cloud API", "Cal.com"],
+      features: [
+        "Multi-tenant Postgres schema with Row-Level Security and webhook idempotency",
+        "Structured Gemini tool calling for SAST slot checks, bookings, and human escalation",
+        "Built-in POPIA STOP opt-out enforcement and X-Hub-Signature-256 verification",
+        "Split-screen browser simulator for live 60-second client demos",
+      ],
+    },
+    {
       title: "StudentOS",
       description:
-        "University students lose hours every week just deciding what to work on next — assignments, deadlines, budgets and habits scattered across a dozen disconnected apps, with no single source of truth. I built StudentOS to remove that decision fatigue for university students: a mobile-first command center that scores every task against urgency, weight, effort and difficulty, then tells them the one thing that matters most right now. It's built with React 19, TypeScript and Vite on the front end, Supabase (Postgres, Auth and Edge Functions) on the back end, and Google Gemini for the AI coach and study-plan generator — shipped as an offline-capable PWA designed to scale to 100,000+ students.",
+        "University students lose hours every week deciding what to work on next while assignments, deadlines, and habits stay scattered across disconnected apps. I built StudentOS as a mobile-first academic command center using React 19, TypeScript, Vite, Supabase (Postgres, Auth, and Edge Functions), and Google Gemini to score every task against urgency and weight and surface the single highest-priority action.",
       technologies: ["React", "TypeScript", "Supabase", "Tailwind CSS", "Gemini AI", "PWA"],
       githubUrl: "https://github.com/JayMiller08/studentos",
       liveUrl: "https://studentos-theta.vercel.app",
       features: [
-        "Priority engine that scores every task 0–100 and surfaces the next action",
+        "Priority engine scoring every task 0–100 to surface the next action",
         "AI coach and Smart Plan scheduler grounded in real deadlines",
         "Reload-proof Pomodoro focus center with deep-work mode",
-        "Assignments, planner, calendar, habits, budget and notes in one place",
         "Offline-capable PWA with subscriptions and plan gating",
+      ],
+    },
+    {
+      title: "Java From Zero — Interactive Course",
+      description:
+        "First-year South African CS students frequently stall between reading an exam prompt and writing working Java code. I built a self-paced interactive Java course hosted directly on this site using React, TypeScript, Supabase, and Paystack, pairing bite-sized lessons with practical South African capstone projects and automated progress tracking.",
+      technologies: ["React", "TypeScript", "Java", "Supabase", "Paystack"],
+      liveUrl: "https://www.jaymthethwa.co.za/java",
+      features: [
+        "Self-paced curriculum with free Module 1 preview (Kota Shop Receipt project)",
+        "Interactive code traces, quizzes, and real IDE project milestones",
+        "Integrated Paystack ZAR checkout and per-student unlock state",
       ],
     },
     {
@@ -22,7 +45,7 @@ export const Projects = () => {
       // organisational, and listing any of those would imply I wrote the code.
       title: "AmanziGuard — Iqembulamanzi NPC",
       description:
-        "A web-based system that lets community members report sewer incidents and infrastructure damage directly to their local municipality. The municipality dispatches repair crews from the report, and any resident can track the progress of a repair using the incident number issued when it was logged.",
+        "A web-based civic reporting system enabling eMalahleni residents to report sewer spills and water-infrastructure damage directly to their local municipality, track repair crew dispatch, and follow progress via an incident reference number.",
       role: "Deputy Chairperson, Iqembulamanzi NPC (August 2025 – present). Associated with Tshwane University of Technology.",
     },
   ];
@@ -32,10 +55,10 @@ export const Projects = () => {
       <div className="container mx-auto px-4">
         <div className="max-w-6xl mx-auto">
           <h2 className="text-4xl md:text-5xl font-black mb-4 text-center text-neutral-950 tracking-tight">
-            Projects
+            Shipped Systems &amp; Projects
           </h2>
-          <p className="text-center text-neutral-600 mb-12 text-lg font-medium">
-            Showcasing my latest work
+          <p className="text-center text-neutral-600 mb-12 text-lg font-medium max-w-2xl mx-auto">
+            Production AI automations, cloud-synced web apps, and community platforms built for real users.
           </p>
 
           <div className="grid lg:grid-cols-2 gap-8 items-stretch mb-12">
@@ -51,7 +74,7 @@ export const Projects = () => {
               rel="noopener noreferrer"
               className="inline-flex items-center text-neutral-900 hover:text-neutral-600 font-semibold text-base group transition-colors"
             >
-              View all projects on GitHub
+              View all repositories on GitHub
               <span aria-hidden="true" className="ml-2 group-hover:translate-x-1 transition-transform">
                 →
               </span>

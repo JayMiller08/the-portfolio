@@ -6,8 +6,8 @@ import { VideoFacadeCard } from "./VideoFacadeCard";
 const ACCOUNT_ORDER: VideoHandle[] = ["realjaycoding", "jaywithzaio"];
 
 const ACCOUNT_BLURB: Record<VideoHandle, string> = {
-  realjaycoding: "My own channel.",
-  jaywithzaio: "The brand channel I create and manage for Zaio.",
+  realjaycoding: "My flagship channel — AI engineering, developer tools, and tech breakdowns.",
+  jaywithzaio: "Brand channel created and managed on a 12-month contract for Zaio (Nov 2025 – Oct 2026).",
 };
 
 /**

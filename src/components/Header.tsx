@@ -15,6 +15,7 @@ interface NavItem {
  * Contact is the exception: every route renders it, so it stays a scroll.
  */
 const NAV_ITEMS: NavItem[] = [
+  { label: "UGC", to: "/ugc" },
   { label: "Developer", to: "/dev" },
   { label: "Creator", to: "/creator" },
   { label: "Resources", to: "/artifacts" },

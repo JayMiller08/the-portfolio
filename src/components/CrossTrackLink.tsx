@@ -24,33 +24,44 @@ export const CrossTrackLink = ({ from }: CrossTrackLinkProps) => {
             <p className="text-base md:text-lg text-neutral-700 font-medium flex-1">
               {isDev ? (
                 <>
-                  I also create tech content professionally &mdash;{" "}
+                  I also produce developer-led short-form UGC for AI &amp; SaaS brands &mdash;{" "}
                   <strong className="text-neutral-900 font-bold">
-                    1.7M+ views across two accounts
+                    1.7M+ organic tech views
                   </strong>
-                  , on contract with Zaio Institute of Technology.
+                  , a completed 12-month contract with Zaio Institute of Technology, and paid
+                  campaigns like Chatbox AI.
                 </>
               ) : (
                 <>
-                  The content works because I actually build the things I talk about &mdash;{" "}
+                  The demos convert because I build production software myself &mdash;{" "}
                   <strong className="text-neutral-900 font-bold">
-                    most recently StudentOS
-                  </strong>
-                  , a React, TypeScript and Supabase PWA.
+                    WhatsApp AI Lead &amp; Booking Assistants, Cloud Run apps, and StudentOS
+                  </strong>{" "}
+                  with React, TypeScript, Gemini API, and Supabase.
                 </>
               )}
             </p>
 
-            <Link
-              to={isDev ? "/creator" : "/dev"}
-              className="inline-flex items-center gap-2 shrink-0 font-semibold text-neutral-900 hover:text-neutral-600 transition-colors group focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-neutral-900 focus-visible:ring-offset-2 rounded-md"
-            >
-              {isDev ? "See the creator work" : "See the developer work"}
-              <ArrowRight
-                aria-hidden="true"
-                className="h-4 w-4 motion-safe:group-hover:translate-x-1 transition-transform"
-              />
-            </Link>
+            <div className="flex flex-wrap items-center gap-4 shrink-0">
+              <Link
+                to={isDev ? "/ugc" : "/dev"}
+                className="inline-flex items-center gap-2 font-semibold text-neutral-900 hover:text-neutral-600 transition-colors group focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-neutral-900 focus-visible:ring-offset-2 rounded-md"
+              >
+                {isDev ? "See /ugc packages" : "See engineering builds"}
+                <ArrowRight
+                  aria-hidden="true"
+                  className="h-4 w-4 motion-safe:group-hover:translate-x-1 transition-transform"
+                />
+              </Link>
+              {isDev && (
+                <Link
+                  to="/creator"
+                  className="inline-flex items-center gap-1.5 text-sm font-semibold text-neutral-600 hover:text-neutral-900 transition-colors rounded-md"
+                >
+                  Creator track record
+                </Link>
+              )}
+            </div>
           </div>
         </div>
       </div>
