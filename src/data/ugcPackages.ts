@@ -1,9 +1,16 @@
 export const UGC_CONTACT_EMAIL = "realjaycoding@gmail.com";
 
-export const PAID_AD_USAGE_RATE = 0.3;
-export const RAW_FOOTAGE_FEE_USD = 100;
+export const PAID_AD_USAGE_90D_RATE = 0.3;
+export const PERPETUAL_BUYOUT_RATE = 1.0;
+/** Incremental upgrade above 90-day paid ad usage already built into retainers. */
+export const PERPETUAL_BUYOUT_UPGRADE_RATE = 0.7;
+export const RAW_FOOTAGE_RATE = 0.3;
+export const RAW_FOOTAGE_MIN_USD = 100;
+export const WHITELISTING_MONTHLY_USD = 200;
+export const ORGANIC_FEED_POST_USD = 300;
 
 export type UgcPackageId = "pilot1" | "pack3" | "growth" | "scale";
+export type PaidUsageTier = "organic" | "paid_90d" | "perpetual";
 
 export interface UgcPackage {
   id: UgcPackageId;
@@ -13,6 +20,7 @@ export interface UgcPackage {
   basePriceUsd: number;
   billingCycle: "one-time" | "monthly";
   featured?: boolean;
+  badge?: string;
   includesPaidAdUsage: boolean;
   includesRawFootage: boolean;
   turnaround: string;
@@ -47,6 +55,7 @@ export const UGC_PACKAGES: UgcPackage[] = [
     basePriceUsd: 600,
     billingCycle: "one-time",
     featured: true,
+    badge: "Most Popular",
     includesPaidAdUsage: false,
     includesRawFootage: false,
     turnaround: "5 business days",
@@ -60,34 +69,36 @@ export const UGC_PACKAGES: UgcPackage[] = [
   {
     id: "growth",
     name: "Growth Retainer",
-    shortLabel: "Growth ($800/mo)",
+    shortLabel: "Growth ($1,100/mo)",
     tagline:
-      "Steady monthly creative pipeline for AI tools, DevTools, and SaaS teams.",
-    basePriceUsd: 800,
+      "Steady monthly creative pipeline for AI tools, DevTools, and SaaS teams with 90-day paid-ad rights included.",
+    basePriceUsd: 1100,
     billingCycle: "monthly",
-    includesPaidAdUsage: false,
+    badge: "90d Ad Rights",
+    includesPaidAdUsage: true,
     includesRawFootage: false,
     turnaround: "Weekly sprint delivery",
     deliverables: [
       "4x vertical UGC videos every month",
       "8 hook variations tied to ad performance",
-      "Monthly creative angle & hook review",
-      "Priority 72-hour turnaround per batch",
+      "90-day Paid Ad Usage Rights included",
+      "Monthly angle review + priority 72-hour turnaround",
     ],
   },
   {
     id: "scale",
     name: "Scale Retainer",
-    shortLabel: "Scale ($1,400/mo)",
+    shortLabel: "Scale ($1,800/mo)",
     tagline:
-      "High-velocity paid-social creative engine with usage rights & raw footage built in.",
-    basePriceUsd: 1400,
+      "High-velocity paid-social creative engine with 90-day ad rights & raw 4K stems built in.",
+    basePriceUsd: 1800,
     billingCycle: "monthly",
+    badge: "All-In Rights",
     includesPaidAdUsage: true,
     includesRawFootage: true,
     turnaround: "Weekly sprint delivery",
     deliverables: [
-      "8x vertical UGC videos every month",
+      "6x vertical UGC videos every month",
       "12 hook variations + winning-hook iterations",
       "90-day Paid Ad Usage Rights included",
       "Raw 4K footage & clean audio stems included",
@@ -141,19 +152,24 @@ export const UGC_SPEC_SLOTS: UgcSpecSlot[] = [
 
 export interface QuoteInput {
   packageId: UgcPackageId;
-  paidAdUsage: boolean;
+  paidUsageTier: PaidUsageTier;
   rawFootage: boolean;
+  whitelisting: boolean;
+  organicFeedPost: boolean;
 }
 
 export interface QuoteBreakdown {
   pkg: UgcPackage;
   basePriceUsd: number;
-  paidAdUsageFeeUsd: number;
+  effectivePaidUsageTier: PaidUsageTier;
+  paidUsageFeeUsd: number;
   rawFootageFeeUsd: number;
+  whitelistingFeeUsd: number;
+  organicFeedPostFeeUsd: number;
   totalUsd: number;
   isMonthly: boolean;
-  effectivePaidAdUsage: boolean;
   effectiveRawFootage: boolean;
+  hasCustomAddOns: boolean;
 }
 
 export function getUgcPackage(packageId: UgcPackageId): UgcPackage {
@@ -164,38 +180,95 @@ export function getUgcPackage(packageId: UgcPackageId): UgcPackage {
   return found;
 }
 
+export function getPaidUsageFeeUsd(
+  pkg: UgcPackage,
+  tier: PaidUsageTier,
+): number {
+  if (tier === "organic") return 0;
+  if (tier === "paid_90d") {
+    return pkg.includesPaidAdUsage
+      ? 0
+      : Math.round(pkg.basePriceUsd * PAID_AD_USAGE_90D_RATE);
+  }
+  const rate = pkg.includesPaidAdUsage
+    ? PERPETUAL_BUYOUT_UPGRADE_RATE
+    : PERPETUAL_BUYOUT_RATE;
+  return Math.round(pkg.basePriceUsd * rate);
+}
+
+export function getRawFootageFeeUsd(pkg: UgcPackage): number {
+  if (pkg.includesRawFootage) return 0;
+  return Math.max(
+    RAW_FOOTAGE_MIN_USD,
+    Math.round(pkg.basePriceUsd * RAW_FOOTAGE_RATE),
+  );
+}
+
 export function calculateUgcQuote({
   packageId,
-  paidAdUsage,
+  paidUsageTier,
   rawFootage,
+  whitelisting,
+  organicFeedPost,
 }: QuoteInput): QuoteBreakdown {
   const pkg = getUgcPackage(packageId);
-  const effectivePaidAdUsage = pkg.includesPaidAdUsage || paidAdUsage;
+
+  const effectivePaidUsageTier: PaidUsageTier =
+    pkg.includesPaidAdUsage && paidUsageTier === "organic"
+      ? "paid_90d"
+      : paidUsageTier;
+
   const effectiveRawFootage = pkg.includesRawFootage || rawFootage;
+  const paidUsageFeeUsd = getPaidUsageFeeUsd(pkg, effectivePaidUsageTier);
+  const rawFootageFeeUsd = effectiveRawFootage ? getRawFootageFeeUsd(pkg) : 0;
+  const whitelistingFeeUsd = whitelisting ? WHITELISTING_MONTHLY_USD : 0;
+  const organicFeedPostFeeUsd = organicFeedPost ? ORGANIC_FEED_POST_USD : 0;
 
-  const paidAdUsageFeeUsd =
-    !pkg.includesPaidAdUsage && paidAdUsage
-      ? Math.round(pkg.basePriceUsd * PAID_AD_USAGE_RATE)
-      : 0;
+  const totalUsd =
+    pkg.basePriceUsd +
+    paidUsageFeeUsd +
+    rawFootageFeeUsd +
+    whitelistingFeeUsd +
+    organicFeedPostFeeUsd;
 
-  const rawFootageFeeUsd =
-    !pkg.includesRawFootage && rawFootage ? RAW_FOOTAGE_FEE_USD : 0;
+  const hasCustomAddOns =
+    paidUsageFeeUsd > 0 ||
+    rawFootageFeeUsd > 0 ||
+    whitelistingFeeUsd > 0 ||
+    organicFeedPostFeeUsd > 0;
 
   return {
     pkg,
     basePriceUsd: pkg.basePriceUsd,
-    paidAdUsageFeeUsd,
+    effectivePaidUsageTier,
+    paidUsageFeeUsd,
     rawFootageFeeUsd,
-    totalUsd: pkg.basePriceUsd + paidAdUsageFeeUsd + rawFootageFeeUsd,
+    whitelistingFeeUsd,
+    organicFeedPostFeeUsd,
+    totalUsd,
     isMonthly: pkg.billingCycle === "monthly",
-    effectivePaidAdUsage,
     effectiveRawFootage,
+    hasCustomAddOns,
   };
 }
 
 export function formatUsd(amount: number, isMonthly = false): string {
   const formatted = `$${amount.toLocaleString("en-US")}`;
   return isMonthly ? `${formatted}/mo` : formatted;
+}
+
+export function getPaidUsageLabel(
+  tier: PaidUsageTier,
+  includesPaidAdUsage: boolean,
+  feeUsd: number,
+): string {
+  if (tier === "organic") return "Organic Brand Posting Only ($0)";
+  if (tier === "paid_90d") {
+    return includesPaidAdUsage
+      ? "90-Day Paid Ad Usage (Included)"
+      : `90-Day Paid Ad Usage (+$${feeUsd.toLocaleString("en-US")})`;
+  }
+  return `Perpetual Paid Ad Buyout (+$${feeUsd.toLocaleString("en-US")})`;
 }
 
 export function buildUgcMailtoHref(
@@ -211,19 +284,25 @@ export function buildUgcMailtoHref(
     `We'd like to book or discuss the ${quote.pkg.name} package.`,
     "",
     `Selected Package: ${quote.pkg.name} (${formatUsd(quote.basePriceUsd, quote.isMonthly)})`,
-    `90-Day Paid Ad Usage Rights: ${
-      quote.pkg.includesPaidAdUsage
-        ? "Included"
-        : quote.effectivePaidAdUsage
-          ? `Yes (+$${quote.paidAdUsageFeeUsd})`
-          : "No"
-    }`,
+    `Usage Rights: ${getPaidUsageLabel(
+      quote.effectivePaidUsageTier,
+      quote.pkg.includesPaidAdUsage,
+      quote.paidUsageFeeUsd,
+    )}`,
     `Raw 4K Footage & Audio Stems: ${
       quote.pkg.includesRawFootage
         ? "Included"
         : quote.effectiveRawFootage
-          ? `Yes (+$${quote.rawFootageFeeUsd})`
+          ? `Yes (+$${quote.rawFootageFeeUsd.toLocaleString("en-US")})`
           : "No"
+    }`,
+    `TikTok Spark Ads / Whitelisting (@realjaycoding): ${
+      quote.whitelistingFeeUsd > 0 ? `Yes (+$${quote.whitelistingFeeUsd}/mo)` : "No"
+    }`,
+    `Organic Feed Post (@realjaycoding + IG/YT Cross-Post): ${
+      quote.organicFeedPostFeeUsd > 0
+        ? `Yes (+$${quote.organicFeedPostFeeUsd}/${quote.isMonthly ? "mo" : "post"})`
+        : "No"
     }`,
     `Estimated Total: ${totalText}`,
   ];
@@ -233,11 +312,7 @@ export function buildUgcMailtoHref(
     lines.push(`Product / Brand URL: ${trimmedBrand}`);
   }
 
-  lines.push(
-    "",
-    "Target timeline & campaign notes:",
-    "- ",
-  );
+  lines.push("", "Target timeline & campaign notes:", "- ");
 
   return `mailto:${UGC_CONTACT_EMAIL}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(lines.join("\n"))}`;
 }

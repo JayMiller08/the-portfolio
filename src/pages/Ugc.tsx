@@ -19,12 +19,17 @@ import { useDocumentMeta } from "@/hooks/useDocumentMeta";
 import { PORTFOLIO_VIDEOS, type PortfolioVideo } from "@/data/videos";
 import { ensureEmbedScript, reprocessEmbeds } from "@/lib/tiktokEmbed";
 import {
+  ORGANIC_FEED_POST_USD,
   UGC_CONTACT_EMAIL,
   UGC_PACKAGES,
   UGC_SPEC_SLOTS,
+  WHITELISTING_MONTHLY_USD,
   buildUgcMailtoHref,
   calculateUgcQuote,
   formatUsd,
+  getPaidUsageFeeUsd,
+  getRawFootageFeeUsd,
+  type PaidUsageTier,
   type UgcPackageId,
 } from "@/data/ugcPackages";
 import { mapUgcPackageToCheckoutSlug } from "@/data/serviceCheckout";
@@ -168,8 +173,10 @@ const Ugc = () => {
   });
 
   const [selectedPkgId, setSelectedPkgId] = useState<UgcPackageId>("pack3");
-  const [paidAdUsage, setPaidAdUsage] = useState(false);
+  const [paidUsageTier, setPaidUsageTier] = useState<PaidUsageTier>("organic");
   const [rawFootage, setRawFootage] = useState(false);
+  const [whitelisting, setWhitelisting] = useState(false);
+  const [organicFeedPost, setOrganicFeedPost] = useState(false);
   const [brandUrl, setBrandUrl] = useState("");
   const [scriptReady, setScriptReady] = useState(false);
   const workRef = useRef<HTMLElement | null>(null);
@@ -193,9 +200,15 @@ const Ugc = () => {
 
   const quote = calculateUgcQuote({
     packageId: selectedPkgId,
-    paidAdUsage,
+    paidUsageTier,
     rawFootage,
+    whitelisting,
+    organicFeedPost,
   });
+
+  const rawFootageDisplayFee = getRawFootageFeeUsd(quote.pkg);
+  const paid90dDisplayFee = getPaidUsageFeeUsd(quote.pkg, "paid_90d");
+  const perpetualDisplayFee = getPaidUsageFeeUsd(quote.pkg, "perpetual");
 
   const quoteMailto = buildUgcMailtoHref(quote, brandUrl);
   const specHookMailto = `mailto:${UGC_CONTACT_EMAIL}?subject=${encodeURIComponent(
@@ -532,14 +545,15 @@ const Ugc = () => {
                         <span className="font-mono text-xs font-semibold uppercase tracking-wider text-jc-muted">
                           {pkg.billingCycle === "monthly" ? "Monthly" : "One-time"}
                         </span>
-                        {pkg.featured && (
-                          <span className="rounded-full bg-jc-cyan/15 border border-jc-cyan/35 px-2.5 py-0.5 text-[11px] font-bold text-jc-cyan">
-                            Most Popular
-                          </span>
-                        )}
-                        {pkg.id === "scale" && (
-                          <span className="rounded-full bg-jc-ok/15 border border-jc-ok/35 px-2.5 py-0.5 text-[11px] font-bold text-jc-ok">
-                            All-In Rights
+                        {pkg.badge && (
+                          <span
+                            className={`rounded-full px-2.5 py-0.5 text-[11px] font-bold border ${
+                              pkg.featured
+                                ? "bg-jc-cyan/15 border-jc-cyan/35 text-jc-cyan"
+                                : "bg-jc-ok/15 border-jc-ok/35 text-jc-ok"
+                            }`}
+                          >
+                            {pkg.badge}
                           </span>
                         )}
                       </div>
@@ -623,47 +637,96 @@ const Ugc = () => {
                     </div>
                   </div>
 
-                  {/* Add-on Toggles */}
+                  {/* Paid Ad Usage Tier */}
+                  <div className="space-y-2.5">
+                    <span className="block text-xs font-semibold uppercase tracking-wider text-jc-muted">
+                      2. Usage Rights
+                    </span>
+                    <div
+                      role="radiogroup"
+                      aria-label="Paid ad usage rights tier"
+                      className="grid sm:grid-cols-3 gap-2.5"
+                    >
+                      {(
+                        [
+                          {
+                            id: "organic" as const,
+                            title: "Organic Only",
+                            subtitle: "Brand social feeds",
+                            priceLabel: quote.pkg.includesPaidAdUsage
+                              ? "90d Included"
+                              : "$0",
+                            disabled: quote.pkg.includesPaidAdUsage,
+                          },
+                          {
+                            id: "paid_90d" as const,
+                            title: "90-Day Paid Ads",
+                            subtitle: "Meta, TikTok & YT Ads",
+                            priceLabel: quote.pkg.includesPaidAdUsage
+                              ? "Included"
+                              : `+30% ($${paid90dDisplayFee})`,
+                            disabled: false,
+                          },
+                          {
+                            id: "perpetual" as const,
+                            title: "Perpetual Buyout",
+                            subtitle: "Unlimited ad usage",
+                            priceLabel: quote.pkg.includesPaidAdUsage
+                              ? `+70% ($${perpetualDisplayFee.toLocaleString("en-US")})`
+                              : `+100% ($${perpetualDisplayFee.toLocaleString("en-US")})`,
+                            disabled: false,
+                          },
+                        ] as const
+                      ).map((tier) => {
+                        const active = quote.effectivePaidUsageTier === tier.id;
+                        return (
+                          <button
+                            key={tier.id}
+                            type="button"
+                            role="radio"
+                            aria-checked={active}
+                            disabled={tier.disabled}
+                            onClick={() => setPaidUsageTier(tier.id)}
+                            className={`flex flex-col justify-between text-left rounded-xl border p-3.5 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-jc-cyan ${
+                              tier.disabled
+                                ? "border-jc-line/50 bg-jc-surface/30 opacity-50 cursor-not-allowed"
+                                : active
+                                  ? quote.pkg.includesPaidAdUsage && tier.id === "paid_90d"
+                                    ? "border-jc-ok/50 bg-jc-ok/10"
+                                    : "border-jc-cyan bg-jc-surface"
+                                  : "border-jc-line bg-jc-surface/60 hover:border-jc-cyan/40 cursor-pointer"
+                            }`}
+                          >
+                            <div>
+                              <span className="block text-sm font-bold text-white">
+                                {tier.title}
+                              </span>
+                              <span className="block text-[11px] text-jc-muted mt-0.5">
+                                {tier.subtitle}
+                              </span>
+                            </div>
+                            <span
+                              className={`mt-2.5 block font-mono text-xs font-bold ${
+                                tier.priceLabel === "Included"
+                                  ? "text-jc-ok"
+                                  : active
+                                    ? "text-jc-cyan"
+                                    : "text-jc-muted"
+                              }`}
+                            >
+                              {tier.priceLabel}
+                            </span>
+                          </button>
+                        );
+                      })}
+                    </div>
+                  </div>
+
+                  {/* Optional Add-Ons */}
                   <div className="space-y-3">
                     <span className="block text-xs font-semibold uppercase tracking-wider text-jc-muted">
-                      2. Optional Add-Ons
+                      3. Optional Add-Ons
                     </span>
-
-                    <label
-                      className={`flex items-start justify-between gap-4 rounded-xl border p-4 transition-colors ${
-                        quote.pkg.includesPaidAdUsage
-                          ? "border-jc-ok/40 bg-jc-ok/10 cursor-default"
-                          : quote.effectivePaidAdUsage
-                            ? "border-jc-cyan bg-jc-surface cursor-pointer"
-                            : "border-jc-line bg-jc-surface/60 hover:border-jc-cyan/40 cursor-pointer"
-                      }`}
-                    >
-                      <div className="flex items-start gap-3 min-w-0">
-                        <input
-                          type="checkbox"
-                          checked={quote.effectivePaidAdUsage}
-                          disabled={quote.pkg.includesPaidAdUsage}
-                          onChange={(e) => setPaidAdUsage(e.target.checked)}
-                          className="mt-1 h-4 w-4 accent-[#22D3EE] rounded shrink-0"
-                        />
-                        <div className="min-w-0">
-                          <span className="block text-sm font-bold text-white">
-                            90-Day Paid Ad Usage Rights
-                          </span>
-                          <span className="block text-xs text-jc-muted mt-0.5">
-                            Run creatives as paid ads across Meta, TikTok, and YouTube Ads
-                            (organic brand posting is always included).
-                          </span>
-                        </div>
-                      </div>
-                      <span className="font-mono text-xs font-bold shrink-0 text-jc-cyan">
-                        {quote.pkg.includesPaidAdUsage ? (
-                          <span className="text-jc-ok">Included</span>
-                        ) : (
-                          `+30% ($${Math.round(quote.basePriceUsd * 0.3)})`
-                        )}
-                      </span>
-                    </label>
 
                     <label
                       className={`flex items-start justify-between gap-4 rounded-xl border p-4 transition-colors ${
@@ -688,7 +751,7 @@ const Ugc = () => {
                           </span>
                           <span className="block text-xs text-jc-muted mt-0.5">
                             Unedited A-roll, clean screen captures, and separate mic stems so
-                            your in-house editor can remix hooks.
+                            your in-house editor can remix hooks (+30%, min $100).
                           </span>
                         </div>
                       </div>
@@ -696,8 +759,66 @@ const Ugc = () => {
                         {quote.pkg.includesRawFootage ? (
                           <span className="text-jc-ok">Included</span>
                         ) : (
-                          "+$100"
+                          `+$${rawFootageDisplayFee}`
                         )}
+                      </span>
+                    </label>
+
+                    <label
+                      className={`flex items-start justify-between gap-4 rounded-xl border p-4 transition-colors cursor-pointer ${
+                        whitelisting
+                          ? "border-jc-cyan bg-jc-surface"
+                          : "border-jc-line bg-jc-surface/60 hover:border-jc-cyan/40"
+                      }`}
+                    >
+                      <div className="flex items-start gap-3 min-w-0">
+                        <input
+                          type="checkbox"
+                          checked={whitelisting}
+                          onChange={(e) => setWhitelisting(e.target.checked)}
+                          className="mt-1 h-4 w-4 accent-[#22D3EE] rounded shrink-0"
+                        />
+                        <div className="min-w-0">
+                          <span className="block text-sm font-bold text-white">
+                            TikTok Spark Ads / Whitelisting (@realjaycoding)
+                          </span>
+                          <span className="block text-xs text-jc-muted mt-0.5">
+                            Run paid ads directly through my developer handle for stronger
+                            native trust and lower CPMs.
+                          </span>
+                        </div>
+                      </div>
+                      <span className="font-mono text-xs font-bold shrink-0 text-jc-cyan">
+                        +${WHITELISTING_MONTHLY_USD}/mo
+                      </span>
+                    </label>
+
+                    <label
+                      className={`flex items-start justify-between gap-4 rounded-xl border p-4 transition-colors cursor-pointer ${
+                        organicFeedPost
+                          ? "border-jc-cyan bg-jc-surface"
+                          : "border-jc-line bg-jc-surface/60 hover:border-jc-cyan/40"
+                      }`}
+                    >
+                      <div className="flex items-start gap-3 min-w-0">
+                        <input
+                          type="checkbox"
+                          checked={organicFeedPost}
+                          onChange={(e) => setOrganicFeedPost(e.target.checked)}
+                          className="mt-1 h-4 w-4 accent-[#22D3EE] rounded shrink-0"
+                        />
+                        <div className="min-w-0">
+                          <span className="block text-sm font-bold text-white">
+                            Organic Feed Post (@realjaycoding + IG/YT Cross-Post)
+                          </span>
+                          <span className="block text-xs text-jc-muted mt-0.5">
+                            Publish one video organically to my 11.5K+ TikTok audience plus
+                            Instagram Reels and YouTube Shorts.
+                          </span>
+                        </div>
+                      </div>
+                      <span className="font-mono text-xs font-bold shrink-0 text-jc-cyan">
+                        +${ORGANIC_FEED_POST_USD}/{quote.isMonthly ? "mo" : "post"}
                       </span>
                     </label>
                   </div>
@@ -708,7 +829,7 @@ const Ugc = () => {
                       htmlFor="ugc-brand-url"
                       className="block text-xs font-semibold uppercase tracking-wider text-jc-muted"
                     >
-                      3. Your Product or Brand URL (Optional)
+                      4. Your Product or Brand URL (Optional)
                     </label>
                     <input
                       id="ugc-brand-url"
@@ -736,12 +857,19 @@ const Ugc = () => {
                       </dd>
                     </div>
                     <div className="flex items-center justify-between gap-2">
-                      <dt className="text-jc-muted">90-Day Paid Ad Usage</dt>
+                      <dt className="text-jc-muted">
+                        {quote.effectivePaidUsageTier === "perpetual"
+                          ? "Perpetual Ad Buyout"
+                          : "90-Day Paid Ad Usage"}
+                      </dt>
                       <dd className="font-mono font-semibold tabular-nums">
-                        {quote.pkg.includesPaidAdUsage ? (
+                        {quote.effectivePaidUsageTier === "paid_90d" &&
+                        quote.pkg.includesPaidAdUsage ? (
                           <span className="text-jc-ok">Included</span>
-                        ) : quote.paidAdUsageFeeUsd > 0 ? (
-                          <span className="text-white">+${quote.paidAdUsageFeeUsd}</span>
+                        ) : quote.paidUsageFeeUsd > 0 ? (
+                          <span className="text-white">
+                            +${quote.paidUsageFeeUsd.toLocaleString("en-US")}
+                          </span>
                         ) : (
                           <span className="text-jc-muted">$0</span>
                         )}
@@ -753,7 +881,33 @@ const Ugc = () => {
                         {quote.pkg.includesRawFootage ? (
                           <span className="text-jc-ok">Included</span>
                         ) : quote.rawFootageFeeUsd > 0 ? (
-                          <span className="text-white">+${quote.rawFootageFeeUsd}</span>
+                          <span className="text-white">
+                            +${quote.rawFootageFeeUsd.toLocaleString("en-US")}
+                          </span>
+                        ) : (
+                          <span className="text-jc-muted">$0</span>
+                        )}
+                      </dd>
+                    </div>
+                    <div className="flex items-center justify-between gap-2">
+                      <dt className="text-jc-muted">Spark Ads / Whitelisting</dt>
+                      <dd className="font-mono font-semibold tabular-nums">
+                        {quote.whitelistingFeeUsd > 0 ? (
+                          <span className="text-white">
+                            +${quote.whitelistingFeeUsd}/mo
+                          </span>
+                        ) : (
+                          <span className="text-jc-muted">$0</span>
+                        )}
+                      </dd>
+                    </div>
+                    <div className="flex items-center justify-between gap-2">
+                      <dt className="text-jc-muted">Organic Feed Post</dt>
+                      <dd className="font-mono font-semibold tabular-nums">
+                        {quote.organicFeedPostFeeUsd > 0 ? (
+                          <span className="text-white">
+                            +${quote.organicFeedPostFeeUsd}
+                          </span>
                         ) : (
                           <span className="text-jc-muted">$0</span>
                         )}
@@ -777,7 +931,9 @@ const Ugc = () => {
                       className="flex w-full items-center justify-center gap-2 rounded-xl bg-jc-cyan px-5 py-3.5 text-sm sm:text-base font-bold text-jc-bg hover:bg-jc-cyan/90 transition-colors"
                     >
                       <Lock aria-hidden="true" className="h-4 w-4" />
-                      Pay Securely via Paystack
+                      {quote.hasCustomAddOns
+                        ? "Pay Base Package via Paystack"
+                        : "Pay Securely via Paystack"}
                     </Link>
 
                     <a
@@ -788,6 +944,13 @@ const Ugc = () => {
                       Request Custom USD Invoice via Email
                     </a>
                   </div>
+
+                  {quote.hasCustomAddOns && (
+                    <p className="text-[11px] text-jc-cyan/90 leading-relaxed">
+                      Custom add-ons selected — use the USD Invoice button above for an
+                      all-in invoice covering your selected usage rights and add-ons.
+                    </p>
+                  )}
 
                   <p className="text-xs text-jc-muted leading-relaxed">
                     50% deposit to book &bull; 50% on final delivery. Pay online via Paystack
