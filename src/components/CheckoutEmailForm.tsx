@@ -1,5 +1,5 @@
 import { useId, useState } from "react";
-import { Loader2, Lock } from "lucide-react";
+import { Loader2, Lock, ShieldCheck } from "lucide-react";
 import { Button } from "./ui/button";
 import { Input } from "./ui/input";
 import { Label } from "./ui/label";
@@ -9,7 +9,7 @@ interface CheckoutEmailFormProps {
   slug: string;
   priceCents: number;
   currency: string;
-  delivery: "download" | "access";
+  delivery: "download" | "access" | "service";
   autoFocus?: boolean;
 }
 
@@ -89,21 +89,25 @@ export const CheckoutEmailForm = ({
         {isLoading ? (
           <>
             <Loader2 aria-hidden="true" className="h-4 w-4 animate-spin mr-2" />
-            Redirecting to checkout…
+            Redirecting to Paystack…
           </>
         ) : (
-          `Continue to pay ${formatPrice(priceCents, currency)}`
+          <>
+            <Lock aria-hidden="true" className="h-4 w-4 mr-2" />
+            Pay {formatPrice(priceCents, currency)} Securely
+          </>
         )}
       </Button>
 
       <p className="text-xs text-center text-muted-foreground leading-relaxed">
-        Your {delivery === "access" ? "access link" : "download"} appears on screen right
-        after payment. Your email is used for the receipt, and to help if you lose it.
+        {delivery === "service"
+          ? "Your verified receipt and onboarding steps appear immediately after payment."
+          : `Your ${delivery === "access" ? "access link" : "download"} appears on screen right after payment. Your email is used for the receipt, and to help if you lose it.`}
       </p>
 
       <p className="text-xs text-center text-muted-foreground flex items-center justify-center gap-1.5">
-        <Lock aria-hidden="true" className="h-3 w-3" />
-        Secure payment via Paystack
+        <ShieldCheck aria-hidden="true" className="h-3.5 w-3.5 text-emerald-600 shrink-0" />
+        Encrypted PCI-DSS checkout via Paystack
       </p>
     </form>
   );

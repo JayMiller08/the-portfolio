@@ -2,7 +2,7 @@ import { FunctionsHttpError } from "@supabase/supabase-js";
 import { supabase } from "@/integrations/supabase/client";
 
 /**
- * The current offer for one active product, from the store_offers() function.
+ * The current offer for one active product or service, from store_offers().
  *
  * `price_cents` is what checkout will charge right now — the launch price while
  * launch spots remain, otherwise the regular price. Zero means nothing can be
@@ -11,8 +11,8 @@ import { supabase } from "@/integrations/supabase/client";
 export interface StorePrice {
   slug: string;
   currency: string;
-  /** How the buyer receives it: a file download or a link to a web app. */
-  delivery: "download" | "access";
+  /** How the buyer receives it: a file download, a web-app link, or a client service booking. */
+  delivery: "download" | "access" | "service";
   price_cents: number;
   price_tier: "launch" | "regular";
   regular_price_cents: number;
@@ -20,6 +20,12 @@ export interface StorePrice {
   launch_quantity: number | null;
   /** Launch-price spots still available, or null if there is no launch tier. */
   launch_remaining: number | null;
+}
+
+export interface CheckoutMetadata {
+  customerName?: string;
+  companyName?: string;
+  projectNotes?: string;
 }
 
 /** True while this offer is the launch price and spots remain. */
@@ -77,17 +83,38 @@ export const formatPrice = (cents: number, currency: string): string => {
   return `${symbol}${amount}`;
 };
 
+/** Validates that a hosted checkout URL uses HTTPS before redirecting the browser. */
+export const isSafeHttpsRedirect = (rawUrl: string): boolean => {
+  try {
+    const parsed = new URL(rawUrl);
+    return parsed.protocol === "https:";
+  } catch {
+    return false;
+  }
+};
+
 /**
- * Starts a Paystack checkout for one product.
+ * Starts a Paystack checkout for one product or service package.
  *
- * Only the slug and email are sent: the amount is resolved server-side from
- * store_offers(), so the price cannot be altered from the browser.
+ * Only the slug, email, and optional booking metadata are sent: the amount and
+ * currency are resolved server-side from store_offers(), so prices cannot be
+ * altered from the browser.
  *
  * Resolves to the Paystack-hosted checkout URL to redirect to.
  */
-export const startCheckout = async (slug: string, email: string): Promise<string> => {
+export const startCheckout = async (
+  slug: string,
+  email: string,
+  metadata?: CheckoutMetadata,
+): Promise<string> => {
   const { data, error } = await supabase.functions.invoke("paystack-initialize", {
-    body: { slug, email },
+    body: {
+      slug,
+      email,
+      ...(metadata?.customerName ? { customer_name: metadata.customerName } : {}),
+      ...(metadata?.companyName ? { company_name: metadata.companyName } : {}),
+      ...(metadata?.projectNotes ? { project_notes: metadata.projectNotes } : {}),
+    },
   });
 
   if (error) {
@@ -97,7 +124,7 @@ export const startCheckout = async (slug: string, email: string): Promise<string
   }
 
   const url = (data as { authorization_url?: string } | null)?.authorization_url;
-  if (!url) {
+  if (!url || !isSafeHttpsRedirect(url)) {
     throw new Error("Could not start checkout. Please try again.");
   }
   return url;
@@ -105,7 +132,11 @@ export const startCheckout = async (slug: string, email: string): Promise<string
 
 export interface VerifyResult {
   status: "paid" | "pending";
+  delivery?: "download" | "access" | "service";
   title?: string;
+  amount_cents?: number;
+  currency?: string;
+  paid_at?: string | null;
   /** Time-limited signed link, for file products. */
   download_url?: string;
   /** Link to the web app, for access products. */
@@ -115,7 +146,8 @@ export interface VerifyResult {
 }
 
 /**
- * Confirms a completed payment and retrieves the buyer's download or access link.
+ * Confirms a completed payment and retrieves the verified receipt summary
+ * (plus a signed download or access link for digital items).
  */
 export const verifyPayment = async (reference: string): Promise<VerifyResult> => {
   const { data, error } = await supabase.functions.invoke("paystack-verify", {

@@ -10,6 +10,7 @@ export const Footer = () => {
     { label: "UGC for AI & SaaS Brands", to: "/ugc" },
     { label: "AI & Developer Work", to: "/dev" },
     { label: "Creator Track Record", to: "/creator" },
+    { label: "Client Checkout (Paystack)", to: "/pay" },
     { label: "Resources", to: "/artifacts" },
     { label: "Java Course", to: "/java" },
   ];

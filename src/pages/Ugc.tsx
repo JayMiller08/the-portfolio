@@ -8,6 +8,7 @@ import {
   ExternalLink,
   Film,
   Layers,
+  Lock,
   Mail,
   Play,
   Sparkles,
@@ -26,6 +27,7 @@ import {
   formatUsd,
   type UgcPackageId,
 } from "@/data/ugcPackages";
+import { mapUgcPackageToCheckoutSlug } from "@/data/serviceCheckout";
 
 const PROOF_VIDEOS = PORTFOLIO_VIDEOS.filter((v) => v.handle === "jaywithzaio");
 
@@ -769,17 +771,28 @@ const Ugc = () => {
                     </span>
                   </div>
 
-                  <a
-                    href={quoteMailto}
-                    className="flex w-full items-center justify-center gap-2 rounded-xl bg-jc-cyan px-5 py-3.5 text-sm sm:text-base font-bold text-jc-bg hover:bg-jc-cyan/90 transition-colors"
-                  >
-                    <Mail aria-hidden="true" className="h-4 w-4" />
-                    Lock This Package via Email
-                  </a>
+                  <div className="space-y-2.5">
+                    <Link
+                      to={`/pay?package=${mapUgcPackageToCheckoutSlug(selectedPkgId)}`}
+                      className="flex w-full items-center justify-center gap-2 rounded-xl bg-jc-cyan px-5 py-3.5 text-sm sm:text-base font-bold text-jc-bg hover:bg-jc-cyan/90 transition-colors"
+                    >
+                      <Lock aria-hidden="true" className="h-4 w-4" />
+                      Pay Securely via Paystack
+                    </Link>
+
+                    <a
+                      href={quoteMailto}
+                      className="flex w-full items-center justify-center gap-2 rounded-xl border border-jc-line bg-jc-bg px-5 py-3 text-sm font-semibold text-white hover:bg-jc-raised hover:border-jc-cyan/40 transition-colors"
+                    >
+                      <Mail aria-hidden="true" className="h-4 w-4 text-jc-cyan" />
+                      Request Custom USD Invoice via Email
+                    </a>
+                  </div>
 
                   <p className="text-xs text-jc-muted leading-relaxed">
-                    50% deposit to book &bull; 50% on final delivery. Invoiced cleanly in USD
-                    via Wise, Payoneer, or PayPal. Replies within 24 hours.
+                    50% deposit to book &bull; 50% on final delivery. Pay online via Paystack
+                    (ZAR) or request a USD invoice via Wise, Payoneer, or PayPal. Replies
+                    within 24 hours.
                   </p>
                 </div>
               </div>
@@ -836,6 +849,9 @@ const Ugc = () => {
           <div className="flex flex-wrap items-center gap-x-5 gap-y-2 text-xs sm:text-sm font-medium text-jc-muted">
             <Link to="/" className="hover:text-white transition-colors">
               Home
+            </Link>
+            <Link to="/pay" className="hover:text-white transition-colors">
+              Checkout
             </Link>
             <Link to="/dev" className="hover:text-white transition-colors">
               Engineering

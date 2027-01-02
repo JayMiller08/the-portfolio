@@ -1,12 +1,13 @@
-// Starts a Paystack transaction for a single product.
+// Starts a Paystack transaction for a single product or client service package.
 //
-// The browser sends only a product slug and an email address. The price comes
-// from store_offers() — the same query the storefront displays from — and is
-// never accepted from the client, so a tampered request cannot change what
-// gets charged, and the charged price always matches the one on screen.
+// The browser sends only a product slug, email address, and optional booking
+// metadata (customer_name, company_name, project_notes). The price and currency
+// come exclusively from store_offers() — the same query the storefront displays
+// from — and are never accepted from the client, so a tampered request cannot
+// change what gets charged.
 
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2.89.0";
-import { corsHeaders, jsonResponse } from "../_shared/cors.ts";
+import { allowedOrigin, corsHeaders, jsonResponse } from "../_shared/cors.ts";
 import { secretKey } from "../_shared/secretKey.ts";
 
 const PAYSTACK_SECRET_KEY = Deno.env.get("PAYSTACK_SECRET_KEY");
@@ -16,6 +17,13 @@ const SUPABASE_URL = Deno.env.get("SUPABASE_URL")!;
 const SITE_URL = (Deno.env.get("SITE_URL") ?? "http://localhost:8080").replace(/\/+$/, "");
 
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+
+function cleanOptionalText(value: unknown, maxLen: number): string | null {
+  if (typeof value !== "string") return null;
+  const trimmed = value.trim().replace(/\s+/g, " ");
+  if (!trimmed) return null;
+  return trimmed.slice(0, maxLen);
+}
 
 Deno.serve(async (req) => {
   const origin = req.headers.get("origin");
@@ -33,7 +41,13 @@ Deno.serve(async (req) => {
     return jsonResponse({ error: "Store is not configured" }, 500, origin);
   }
 
-  let payload: { slug?: unknown; email?: unknown };
+  let payload: {
+    slug?: unknown;
+    email?: unknown;
+    customer_name?: unknown;
+    company_name?: unknown;
+    project_notes?: unknown;
+  };
   try {
     payload = await req.json();
   } catch {
@@ -42,6 +56,9 @@ Deno.serve(async (req) => {
 
   const slug = typeof payload.slug === "string" ? payload.slug.trim() : "";
   const email = typeof payload.email === "string" ? payload.email.trim().toLowerCase() : "";
+  const customerName = cleanOptionalText(payload.customer_name, 120);
+  const companyName = cleanOptionalText(payload.company_name, 120);
+  const projectNotes = cleanOptionalText(payload.project_notes, 500);
 
   if (!slug) {
     return jsonResponse({ error: "Product is required" }, 400, origin);
@@ -61,6 +78,7 @@ Deno.serve(async (req) => {
       product_id: string;
       title: string;
       currency: string;
+      delivery: "download" | "access" | "service";
       price_cents: number | null;
       price_tier: "launch" | "regular";
       launch_price_cents: number | null;
@@ -88,11 +106,13 @@ Deno.serve(async (req) => {
     id: offer.product_id,
     title: offer.title,
     currency: offer.currency,
+    delivery: offer.delivery,
     price_cents: offer.price_cents,
     price_tier: offer.price_tier,
   };
 
   const reference = `${slug}-${crypto.randomUUID()}`;
+  const callbackBase = allowedOrigin(origin) ?? SITE_URL;
 
   const paystackRes = await fetch("https://api.paystack.co/transaction/initialize", {
     method: "POST",
@@ -105,15 +125,23 @@ Deno.serve(async (req) => {
       amount: product.price_cents,
       currency: product.currency,
       reference,
-      callback_url: `${SITE_URL}/checkout/success`,
-      metadata: { product_slug: slug, product_title: product.title, price_tier: product.price_tier },
+      callback_url: `${callbackBase}/checkout/success`,
+      metadata: {
+        product_slug: slug,
+        product_title: product.title,
+        delivery_kind: product.delivery,
+        price_tier: product.price_tier,
+        ...(customerName ? { customer_name: customerName } : {}),
+        ...(companyName ? { company_name: companyName } : {}),
+        ...(projectNotes ? { project_notes: projectNotes } : {}),
+      },
     }),
   });
 
   const paystackBody = await paystackRes.json().catch(() => null);
 
-  if (!paystackRes.ok || !paystackBody?.status) {
-    console.error("Paystack initialize failed", paystackRes.status, paystackBody);
+  if (!paystackRes.ok || !paystackBody?.status || !paystackBody?.data?.authorization_url) {
+    console.error("Paystack initialize failed", paystackRes.status, bodySummary(paystackBody));
     return jsonResponse({ error: "Could not start checkout" }, 502, origin);
   }
 
@@ -127,6 +155,9 @@ Deno.serve(async (req) => {
     currency: product.currency,
     status: "pending",
     price_tier: product.price_tier,
+    customer_name: customerName,
+    company_name: companyName,
+    project_notes: projectNotes,
   });
 
   if (orderError) {
@@ -140,3 +171,9 @@ Deno.serve(async (req) => {
     origin,
   );
 });
+
+function bodySummary(body: unknown): string {
+  if (!body || typeof body !== "object") return "empty";
+  const maybe = body as { message?: unknown; status?: unknown };
+  return `status=${String(maybe.status)} message=${String(maybe.message ?? "")}`;
+}
